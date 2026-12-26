@@ -1,6 +1,36 @@
-# Camp Love Rentals (camploverentals.lk) — Phase 03
+# Camp Love Rentals (camploverentals.lk) — Phase 04
 
-## මේ phase එකේ හැදුවේ
+## අලුත් දේ
+`/book` page එක, availability පරීක්ෂාව, මිල ගණනය, stock වෙන් කිරීම, `/admin` හි booking management, පැය 24 hold.
+
+**නීති** (`src/services/pricing.js` හි වෙනස් කළ හැකියි): රාත්‍රී ගණන (අවම දින 1), cleaning දින 1, hold පැය 24, උපරිම දින 30, pickup පමණයි.
+
+| File | කාර්යය |
+| --- | --- |
+| `src/services/pricing.js` | මිල සහ rental නීති |
+| `src/services/booking.js` | Availability, booking, status වෙනස් කිරීම |
+| `src/validation/booking.js` | Booking form validation |
+| `src/pages/book.js`, `public/assets/js/book.js` | Booking form |
+| `migrations/0002_booking_blocked_until.sql` | Database වෙනසක් |
+| `tests/booking.test.js` | මිල සහ දින tests |
+
+## Update කිරීම
+1. **පළමුව** ඔබේ `wrangler.toml` හි `database_id` එක (සහ `TEAM_DOMAIN`, `POLICY_AUD`), `src/data/site.js` හි විස්තර copy කර තබා ගන්න.
+2. අලුත් files copy කර, ඒ අගයන් නැවත දමන්න.
+3. `npm test`, `npm run db:migrate`, `npm run dev`
+4. Live: `npm run db:migrate:remote` **පසුව** `git push`.
+
+## Test කිරීම
+- [ ] `/book` හි දින සහ භාණ්ඩ තේරූ විට මිල පෙනේ
+- [ ] Request යැවූ විට `CL-...` reference එකක් ලැබේ
+- [ ] `/admin` හි booking එක පෙනේ; Confirm / Cancel වැඩ කරයි
+- [ ] එකම දිනවලට stock එකට වඩා book කළ නොහැක
+
+**සටහන:** Access setup කරන තුරු live `/admin` open නොවේ. එවිට live bookings confirm කළ නොහැකි අතර පැය 24කින් cancel වේ.
+
+---
+
+## කලින් phase (03) සටහන්
 D1 database (migrations), API, contact form, admin login (Cloudflare Access). Products, packages, destinations, FAQ දැන් database එකෙන් කියවයි.
 
 | File | කාර්යය |

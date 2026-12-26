@@ -10,7 +10,7 @@ export function whatsappLink(message, label = 'Ask on WhatsApp', className = 'bt
   return `<a class="${className}" href="${href}" target="_blank" rel="noopener">${esc(label)}</a>`;
 }
 
-const NAV = [['/equipment', 'Equipment'], ['/packages', 'Packages'], ['/destinations', 'Destinations'], ['/about', 'About'], ['/faq', 'FAQ'], ['/contact', 'Contact']];
+const NAV = [['/equipment', 'Equipment'], ['/packages', 'Packages'], ['/book', 'Book'], ['/destinations', 'Destinations'], ['/about', 'About'], ['/faq', 'FAQ'], ['/contact', 'Contact']];
 
 export function breadcrumbs(items) {
   const all = [['/', 'Home'], ...items];

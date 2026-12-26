@@ -34,8 +34,8 @@ export async function product(slug, env) {
   const p = await getProduct(env.DB, slug);
   if (!p) return null;
   const related = (await listProducts(env.DB)).filter((x) => x.slug !== p.slug).sort((a, b) => (b.category === p.category) - (a.category === p.category)).slice(0, 3);
-  const book = whatsappLink(`Hi, I would like to book: ${p.name}. My dates are: `, 'Book This Equipment')
-    || '<a class="btn btn--primary" href="/contact">Book This Equipment</a>';
+  const book = `<a class="btn btn--primary" href="/book?product=${esc(p.slug)}">Book This Equipment</a>
+    ${whatsappLink(`Hi, I have a question about: ${p.name}.`, 'Ask on WhatsApp', 'btn btn--ghost')}`;
   return {
     title: `${p.name} for Rent`,
     description: `${p.summary} Rent in Sri Lanka from ${SITE.name}.`,

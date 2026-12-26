@@ -34,7 +34,7 @@ export async function listPackages(db) {
     ORDER BY k.id`);
   const packs = new Map();
   for (const r of rows) {
-    if (!packs.has(r.pack)) packs.set(r.pack, { name: r.pack_name, summary: r.summary, discount: r.discount_percent, lines: [] });
+    if (!packs.has(r.pack)) packs.set(r.pack, { slug: r.pack, name: r.pack_name, summary: r.summary, discount: r.discount_percent, lines: [] });
     packs.get(r.pack).lines.push({ product: { slug: r.slug, name: r.name, daily: r.daily_rate_cents / 100 }, qty: r.quantity });
   }
   return [...packs.values()];

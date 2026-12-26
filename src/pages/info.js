@@ -17,7 +17,7 @@ export async function packages(_slug, env) {
     return `<li class="card"><span class="tag">${pack.discount}% package saving</span><h2>${esc(pack.name)}</h2><p>${esc(pack.summary)}</p>
       <ul>${lines.map((l) => `<li>${l.qty} × <a href="/product/${l.product.slug}">${esc(l.product.name)}</a></li>`).join('')}</ul>
       <p class="price">${lkr(price)} / day <s>${lkr(full)}</s></p>
-      ${whatsappLink(`Hi, I would like to ask about the ${pack.name}.`) || '<a class="btn btn--primary" href="/contact">Ask about this package</a>'}</li>`;
+      <a class="btn btn--primary" href="/book?package=${esc(pack.slug)}">Book this package</a></li>`;
   }).join('');
   return page([['/packages', 'Packages']], 'Rental Packages', 'Camping equipment packages for solo travellers, couples, families and hikers.', `<ul class="grid">${cards}</ul>`);
 }

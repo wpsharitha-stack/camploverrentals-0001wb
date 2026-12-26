@@ -3,6 +3,8 @@ import { layout } from './layout.js';
 import { requireAdmin } from './middleware/auth.js';
 import { api } from './routes/api.js';
 import { admin } from './pages/admin.js';
+import { book } from './pages/book.js';
+import { releaseExpiredHolds } from './services/booking.js';
 import { home } from './pages/home.js';
 import { catalog, product } from './pages/equipment.js';
 import { packages, destinations, destination, about, contact, faq, legal } from './pages/info.js';
@@ -10,6 +12,7 @@ import { packages, destinations, destination, about, contact, faq, legal } from 
 const ROUTES = [
   [/^\/$/, home],
   [/^\/admin$/, admin],
+  [/^\/book$/, book],
   [/^\/equipment(?:\/([a-z0-9-]+))?$/, catalog],
   [/^\/product\/([a-z0-9-]+)$/, product],
   [/^\/packages$/, packages],
@@ -47,6 +50,11 @@ function render(path, view, status = 200) {
 }
 
 export default {
+  // Runs on the cron schedule in wrangler.toml.
+  async scheduled(_event, env) {
+    await releaseExpiredHolds(env.DB);
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     let path = url.pathname;
