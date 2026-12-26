@@ -26,3 +26,8 @@ crons = ["*/15 * * * *"]
 [vars]
 TEAM_DOMAIN = ""
 POLICY_AUD = ""
+
+# Product photos
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "camploverentals-images"

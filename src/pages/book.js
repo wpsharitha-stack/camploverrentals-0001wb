@@ -12,6 +12,7 @@ export async function book(_slug, env) {
     body: `<section class="section"><div class="container">
       ${breadcrumbs([['/book', 'Book']])}
       <h1>Book Equipment</h1>
+      ${SITE.rentalRules ? `<p class="pre">${esc(SITE.rentalRules)}</p>` : ''}
       <p>This sends a request. It is confirmed only after we confirm it with you.</p>
       <form class="form" id="booking-form" data-whatsapp="${/^\d{10,15}$/.test(SITE.whatsapp) ? SITE.whatsapp : ''}">
         <label>Start date<input type="date" name="start" min="${today}" required></label>

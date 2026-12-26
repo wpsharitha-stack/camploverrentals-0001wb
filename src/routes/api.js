@@ -1,6 +1,8 @@
 import { listCategories, listProducts, getProduct } from '../services/catalog.js';
 import { requireAdmin } from '../middleware/auth.js';
-import { getQuote, createBooking, changeStatus, listBookings, BookingError, NEXT_STATUS } from '../services/booking.js';
+import { adminApi } from './admin-api.js';
+import { loadSettings } from '../services/settings.js';
+import { getQuote, createBooking, BookingError } from '../services/booking.js';
 import { validateSelection, validateCustomer } from '../validation/booking.js';
 import { validateContact } from '../validation/contact.js';
 
@@ -40,7 +42,9 @@ async function newBooking(request, env) {
   const customer = validateCustomer(input);
   const errors = [...selection.errors, ...customer.errors];
   if (errors.length) return reply({ error: errors.join(' ') }, 400);
-  return reply(await createBooking(env.DB, selection.data, customer.data), 201);
+  const booking = await createBooking(env.DB, selection.data, customer.data);
+  const { paymentInstructions = '' } = await loadSettings(env.DB);
+  return reply({ ...booking, paymentInstructions }, 201);
 }
 
 async function createMessage(request, env) {
@@ -73,23 +77,7 @@ async function route(request, env) {
   if (pathname.startsWith('/api/admin/')) {
     const user = await requireAdmin(request, env);
     if (!user) return reply({ error: 'Not authorised' }, 401);
-    if (method === 'GET' && pathname === '/api/admin/me') return reply(user);
-    if (method === 'GET' && pathname === '/api/admin/messages') {
-      const { results } = await env.DB.prepare('SELECT id, name, email, phone, message, created_at FROM contact_messages ORDER BY id DESC LIMIT 50').all();
-      return reply(results);
-    }
-    if (method === 'GET' && pathname === '/api/admin/bookings') {
-      const status = searchParams.get('status') ?? '';
-      return reply(await listBookings(env.DB, { status: status in NEXT_STATUS ? status : '', search: (searchParams.get('search') ?? '').slice(0, 60) }));
-    }
-    const change = pathname.match(/^\/api\/admin\/bookings\/(\d{1,12})\/status$/);
-    if (method === 'POST' && change) {
-      const { input, error } = await readJson(request, env);
-      if (error) return error;
-      await changeStatus(env.DB, Number(change[1]), String(input.status), { userEmail: user.email });
-      return reply({ ok: true });
-    }
-    return reply({ error: 'Not found' }, 404);
+    return adminApi(request, env, user);
   }
 
   if (method === 'POST' && pathname === '/api/quote') return priceQuote(request, env);

@@ -2,7 +2,9 @@
 const all = async (db, sql, ...params) => (await db.prepare(sql).bind(...params).all()).results;
 
 const PRODUCT = `SELECT p.slug, c.slug AS category, c.name AS category_name, p.name, p.summary,
-  p.daily_rate_cents, p.weekly_rate_cents, p.deposit_cents, p.total_qty, p.specs_json, p.included_json
+  p.daily_rate_cents, p.weekly_rate_cents, p.deposit_cents, p.total_qty, p.specs_json, p.included_json, p.rental_conditions,
+  (SELECT json_group_array(json_object('key', r2_key, 'alt', alt, 'w', width, 'h', height))
+    FROM (SELECT * FROM product_images WHERE product_id = p.id ORDER BY sort_order, id)) AS images_json
   FROM products p JOIN categories c ON c.id = p.category_id WHERE p.active = 1 AND c.active = 1`;
 
 const toProduct = (r) => ({
@@ -10,6 +12,7 @@ const toProduct = (r) => ({
   daily: r.daily_rate_cents / 100,
   weekly: r.weekly_rate_cents == null ? null : r.weekly_rate_cents / 100,
   deposit: r.deposit_cents / 100, quantity: r.total_qty,
+  conditions: r.rental_conditions, images: JSON.parse(r.images_json),
   specs: JSON.parse(r.specs_json), included: JSON.parse(r.included_json),
 });
 
@@ -50,3 +53,5 @@ export async function getDestination(db, slug) {
 }
 
 export const listFaqs = (db) => all(db, 'SELECT question, answer FROM faqs WHERE active = 1 ORDER BY sort_order, id');
+
+export const listTestimonials = (db) => all(db, 'SELECT name, body FROM testimonials WHERE approved = 1 ORDER BY id DESC LIMIT 6');

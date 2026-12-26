@@ -73,6 +73,7 @@ form.addEventListener('submit', async (event) => {
       line(`Reference: ${result.reference}`),
       line(`Estimated total: ${money(result.total)}`),
       line('This booking is not confirmed yet. We will contact you.'),
+      ...(result.paymentInstructions ? [Object.assign(line(result.paymentInstructions), { className: 'pre' })] : []),
     );
     if (form.dataset.whatsapp) {
       const link = Object.assign(document.createElement('a'), { textContent: 'Message us on WhatsApp', className: 'btn btn--primary', target: '_blank', rel: 'noopener' });

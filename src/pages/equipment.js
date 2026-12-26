@@ -4,8 +4,12 @@ import { esc, lkr, breadcrumbs, whatsappLink } from '../layout.js';
 
 const IMG = '/assets/images/placeholder.svg';
 
+const photo = (image, name, extra = '') => image
+  ? `<img src="/images/${esc(image.key)}" width="${image.w ?? 800}" height="${image.h ?? 600}" alt="${esc(image.alt || name)}" ${extra}>`
+  : `<img src="${IMG}" width="800" height="600" alt="${esc(name)} (photo coming soon)" ${extra}>`;
+
 export const productCard = (p) => `<li class="card card--product">
-  <img src="${IMG}" width="800" height="600" alt="" loading="lazy">
+  ${photo(p.images[0], p.name, 'loading="lazy"')}
   <h3><a href="/product/${p.slug}">${esc(p.name)}</a></h3>
   <p>${esc(p.summary)}</p>
   <p class="price">${lkr(p.daily)} / day</p>
@@ -42,7 +46,8 @@ export async function product(slug, env) {
     body: `<section class="section"><div class="container">
       ${breadcrumbs([['/equipment', 'Equipment'], [`/equipment/${p.category}`, p.categoryName], [`/product/${p.slug}`, p.name]])}
       <div class="split">
-        <img class="photo" src="${IMG}" width="800" height="600" alt="${esc(p.name)} (photo coming soon)">
+        <div class="gallery">${photo(p.images[0], p.name, 'class="photo"')}
+          ${p.images.length > 1 ? `<div class="thumbs">${p.images.slice(1).map((i) => photo(i, p.name, 'loading="lazy"')).join('')}</div>` : ''}</div>
         <div>
           <h1>${esc(p.name)}</h1>
           <p>${esc(p.summary)}</p>
@@ -62,6 +67,7 @@ export async function product(slug, env) {
       <h2>Included</h2>
       <ul>${p.included.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
       <h2>Rental conditions</h2>
+      ${p.conditions ? `<p class="pre">${esc(p.conditions)}</p>` : ''}
       <p>Return all items on the agreed date. See the <a href="/legal/rental-agreement">Rental Agreement</a> and <a href="/legal/damage-policy">Damage and Loss Policy</a>.</p>
       <h2>Customer reviews</h2>
       <p>No reviews yet.</p>

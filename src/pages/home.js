@@ -1,6 +1,15 @@
 import { listProducts } from '../services/catalog.js';
-import { whatsappLink } from '../layout.js';
+import { whatsappLink, esc } from '../layout.js';
+import { SITE } from '../data/site.js';
+import { listTestimonials } from '../services/catalog.js';
 import { productCard } from './equipment.js';
+
+async function reviews(db) {
+  const list = await listTestimonials(db);
+  return list.length
+    ? `<ul class="grid">${list.map((t) => `<li class="card"><p>${esc(t.body)}</p><h3>${esc(t.name)}</h3></li>`).join('')}</ul>`
+    : '<p>Reviews from our renters will appear here after their trips.</p>';
+}
 
 export const home = async (_slug, env) => ({
   title: 'Camping Equipment Rental Sri Lanka',
@@ -9,8 +18,8 @@ export const home = async (_slug, env) => ({
     <section class="hero">
       <img class="hero__img" src="/assets/images/hero.svg" width="1600" height="900" alt="" fetchpriority="high">
       <div class="container">
-        <h1>Explore More.<br>Carry Less.</h1>
-        <p class="lead">Rent tents, sleeping bags and outdoor gear for your next Sri Lankan adventure, without buying and storing it all.</p>
+        <h1>${SITE.heroTitle ? esc(SITE.heroTitle) : 'Explore More.<br>Carry Less.'}</h1>
+        <p class="lead">${esc(SITE.heroText || 'Rent tents, sleeping bags and outdoor gear for your next Sri Lankan adventure, without buying and storing it all.')}</p>
         <p class="hero__actions">
           <a class="btn btn--primary" href="/equipment">Explore Equipment</a>
           <a class="btn btn--ghost" href="/destinations">Plan Your Adventure</a>
@@ -86,7 +95,7 @@ export const home = async (_slug, env) => ({
     <section class="section section--sand">
       <div class="container">
         <h2>Customer reviews</h2>
-        <p>Reviews from our renters will appear here after their trips.</p>
+        ${await reviews(env.DB)}
       </div>
     </section>
 

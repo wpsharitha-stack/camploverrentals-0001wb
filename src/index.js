@@ -5,6 +5,8 @@ import { api } from './routes/api.js';
 import { admin } from './pages/admin.js';
 import { book } from './pages/book.js';
 import { releaseExpiredHolds } from './services/booking.js';
+import { serveImage } from './admin/images.js';
+import { loadSettings } from './services/settings.js';
 import { home } from './pages/home.js';
 import { catalog, product } from './pages/equipment.js';
 import { packages, destinations, destination, about, contact, faq, legal } from './pages/info.js';
@@ -73,7 +75,11 @@ export default {
       return Response.redirect(url, 301);
     }
 
+    const image = path.match(/^\/images\/(products\/\d+\/[a-f0-9-]+\.(?:jpg|png|webp))$/);
+    if (image) return serveImage(env, image[1]);
+
     try {
+      await loadSettings(env.DB);
       // The admin page itself is protected too, not only its data.
       if (path === '/admin' && !(await requireAdmin(request, env))) {
         return new Response('Not authorised', { status: 401, headers: SECURITY });
