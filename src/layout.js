@@ -1,0 +1,64 @@
+import { SITE } from './data/site.js';
+import { LEGAL } from './data/content.js';
+
+export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const lkr = (n) => `LKR ${n.toLocaleString('en-US')}`;
+
+export function whatsappLink(message, label = 'Ask on WhatsApp', className = 'btn btn--primary') {
+  if (!/^\d{10,15}$/.test(SITE.whatsapp)) return '';
+  const href = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`;
+  return `<a class="${className}" href="${href}" target="_blank" rel="noopener">${esc(label)}</a>`;
+}
+
+const NAV = [['/equipment', 'Equipment'], ['/packages', 'Packages'], ['/destinations', 'Destinations'], ['/about', 'About'], ['/faq', 'FAQ'], ['/contact', 'Contact']];
+
+export function breadcrumbs(items) {
+  const all = [['/', 'Home'], ...items];
+  return `<nav class="crumbs" aria-label="Breadcrumb"><ol>${all.map(([href, label], i) =>
+    i === all.length - 1 ? `<li aria-current="page">${esc(label)}</li>` : `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ol></nav>`;
+}
+
+export function layout({ path, title, description, body, noindex = false }) {
+  const full = `${title} | ${SITE.name}`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>${esc(full)}</title>
+  <meta name="description" content="${esc(description)}">
+  ${noindex || SITE.preview ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE.url}${path}">`}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${esc(full)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${SITE.url}${esc(path)}">
+  <meta name="theme-color" content="#102b24">
+  <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/nojs.js"></script>
+  <script type="module" src="/assets/js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="container header__row">
+      <a class="brand" href="/"><img src="/assets/icons/logo.svg" width="36" height="36" alt="">${SITE.name}</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav class="nav" id="nav" aria-label="Main"><ul>${NAV.map(([href, label]) =>
+        `<li><a href="${href}"${path.startsWith(href) ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul></nav>
+    </div>
+  </header>
+  ${SITE.preview ? '<p class="notice">Preview site: equipment, prices and quantities are demo data.</p>' : ''}
+  <main id="main">${body}</main>
+  <footer class="footer">
+    <div class="container">
+      <p><strong>${SITE.name}</strong><br>Camping and outdoor equipment rental, Sri Lanka.</p>
+      <ul class="footer__links">${Object.entries(LEGAL).map(([slug, [name]]) => `<li><a href="/legal/${slug}">${name}</a></li>`).join('')}</ul>
+      <p>&copy; ${new Date().getFullYear()} camploverentals.lk</p>
+    </div>
+  </footer>
+  ${whatsappLink(`Hi ${SITE.name}, I would like to ask about renting equipment.`, 'WhatsApp', 'btn wa-float')}
+</body>
+</html>`;
+}
