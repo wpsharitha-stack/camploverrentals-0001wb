@@ -1,5 +1,5 @@
-import { CATEGORIES, PACKAGES, PRODUCTS } from '../data/catalog.js';
-import { DESTINATIONS, FAQS, LEGAL } from '../data/content.js';
+import { LEGAL } from '../data/content.js';
+import { listCategories, listPackages, listDestinations, getDestination, listFaqs } from '../services/catalog.js';
 import { SITE } from '../data/site.js';
 import { esc, lkr, breadcrumbs, whatsappLink } from '../layout.js';
 
@@ -9,13 +9,13 @@ const page = (crumbs, title, description, inner) => ({
   body: `<section class="section"><div class="container">${breadcrumbs(crumbs)}<h1>${esc(title)}</h1>${inner}</div></section>`,
 });
 
-export function packages() {
-  const cards = PACKAGES.map((pack) => {
-    const lines = pack.items.map(([slug, qty]) => ({ product: PRODUCTS.find((p) => p.slug === slug), qty }));
+export async function packages(_slug, env) {
+  const cards = (await listPackages(env.DB)).map((pack) => {
+    const { lines } = pack;
     const full = lines.reduce((sum, l) => sum + l.product.daily * l.qty, 0);
     const price = Math.round(full * (100 - pack.discount) / 100);
-    return `<li class="card"><span class="tag">${pack.discount}% package saving</span><h2>${pack.name}</h2><p>${pack.summary}</p>
-      <ul>${lines.map((l) => `<li>${l.qty} × <a href="/product/${l.product.slug}">${l.product.name}</a></li>`).join('')}</ul>
+    return `<li class="card"><span class="tag">${pack.discount}% package saving</span><h2>${esc(pack.name)}</h2><p>${esc(pack.summary)}</p>
+      <ul>${lines.map((l) => `<li>${l.qty} × <a href="/product/${l.product.slug}">${esc(l.product.name)}</a></li>`).join('')}</ul>
       <p class="price">${lkr(price)} / day <s>${lkr(full)}</s></p>
       ${whatsappLink(`Hi, I would like to ask about the ${pack.name}.`) || '<a class="btn btn--primary" href="/contact">Ask about this package</a>'}</li>`;
   }).join('');
@@ -24,16 +24,18 @@ export function packages() {
 
 const NOTE = '<p>We rent equipment only. We do not provide tours, transport, guides or accommodation. Camping is restricted in many parks and forest reserves, so check the rules and permits with the relevant authority before you go.</p>';
 
-export const destinations = () => page([['/destinations', 'Destinations']], 'Outdoor Destinations', 'Outdoor places in Sri Lanka and the equipment to consider.',
-  `${NOTE}<ul class="grid">${DESTINATIONS.map((d) => `<li class="card"><h2><a href="/destinations/${d.slug}">${d.name}</a></h2><p>${d.text}</p></li>`).join('')}</ul>`);
+export const destinations = async (_slug, env) => page([['/destinations', 'Destinations']], 'Outdoor Destinations', 'Outdoor places in Sri Lanka and the equipment to consider.',
+  `${NOTE}<ul class="grid">${(await listDestinations(env.DB)).map((d) => `<li class="card"><h2><a href="/destinations/${d.slug}">${esc(d.name)}</a></h2><p>${esc(d.text)}</p></li>`).join('')}</ul>`);
 
-export function destination(slug) {
-  const d = DESTINATIONS.find((x) => x.slug === slug);
+export async function destination(slug, env) {
+  const d = await getDestination(env.DB, slug);
   if (!d) return null;
+  const categories = await listCategories(env.DB);
+  const gear = categories.filter((c) => d.gear.includes(c.slug));
   return page([['/destinations', 'Destinations'], [`/destinations/${slug}`, d.name]], d.name, d.text,
-    `<p><strong>Location:</strong> ${d.location}</p><p>${d.text}</p>
+    `<p><strong>Location:</strong> ${esc(d.location)}</p><p>${esc(d.text)}</p>
     <h2>Camping tips</h2><ul><li>Check the weather before you leave.</li><li>Tell someone your route and return time.</li><li>Carry drinking water and take all rubbish back with you.</li></ul>
-    <h2>Equipment to consider</h2><ul class="chips">${d.gear.map((g) => `<li><a href="/equipment/${g}">${CATEGORIES.find((c) => c.slug === g).name}</a></li>`).join('')}</ul>${NOTE}`);
+    <h2>Equipment to consider</h2><ul class="chips">${gear.map((c) => `<li><a href="/equipment/${c.slug}">${esc(c.name)}</a></li>`).join('')}</ul>${NOTE}`);
 }
 
 export const about = () => page([['/about', 'About']], 'About Us', `About ${SITE.name}.`,
@@ -51,11 +53,24 @@ export function contact() {
   const wa = whatsappLink('Hi, I have a question about renting.');
   return page([['/contact', 'Contact']], 'Contact Us', `Contact ${SITE.name}.`,
     `${rows ? `<dl class="facts">${rows}</dl>` : ''}${wa ? `<p>${wa}</p>` : ''}
-    ${rows || wa ? '' : '<p>Our contact details will be published here soon.</p>'}`);
+    <h2>Send us a message</h2>
+    <form class="form" id="contact-form">
+      <label>Name<input name="name" required maxlength="80" autocomplete="name"></label>
+      <label>Email<input name="email" type="email" maxlength="120" autocomplete="email"></label>
+      <label>Phone<input name="phone" type="tel" maxlength="20" autocomplete="tel"></label>
+      <p>Give an email address or a phone number.</p>
+      <label>Message<textarea name="message" required minlength="10" maxlength="2000" rows="5"></textarea></label>
+      <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <p>We use these details only to reply to you. See the <a href="/legal/privacy-policy">Privacy Policy</a>.</p>
+      <button class="btn btn--primary" type="submit">Send message</button>
+      <p id="contact-status" role="status"></p>
+    </form>
+    <noscript><p>The form needs JavaScript.</p></noscript>
+    <script type="module" src="/assets/js/contact.js"></script>`);
 }
 
-export const faq = () => page([['/faq', 'FAQ']], 'Frequently Asked Questions', 'Rental periods, deposits, returns, damage, cancellations, delivery and payment.',
-  FAQS.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(''));
+export const faq = async (_slug, env) => page([['/faq', 'FAQ']], 'Frequently Asked Questions', 'Rental periods, deposits, returns, damage, cancellations, delivery and payment.',
+  (await listFaqs(env.DB)).map((f) => `<details><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`).join(''));
 
 export function legal(slug) {
   if (!Object.hasOwn(LEGAL, slug)) return null;

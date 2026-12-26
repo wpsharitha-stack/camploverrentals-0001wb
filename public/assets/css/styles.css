@@ -100,3 +100,11 @@ details[open] summary::after { content: "−"; }
 .nav a[aria-current="page"] { color: var(--orange); }
 @media (min-width: 768px) { .split { grid-template-columns: 1fr 1fr; align-items: start; } }
 .card a.btn--primary { color: var(--deep); margin-top: var(--space-1); }
+
+/* ---------- Phase 03: forms ---------- */
+.form { display: grid; gap: var(--space-2); max-width: 36rem; }
+.form label { display: grid; gap: 0.25rem; font-weight: 700; }
+.form input, .form textarea { width: 100%; min-height: 48px; padding: var(--space-1); border: 1px solid var(--muted); border-radius: 10px; font: inherit; font-weight: 400; }
+.form .btn { cursor: pointer; font: inherit; font-weight: 700; justify-self: start; }
+.form .trap { position: absolute; left: -999px; }
+#admin-messages .card { overflow-wrap: anywhere; white-space: pre-wrap; }

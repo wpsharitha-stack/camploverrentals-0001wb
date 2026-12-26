@@ -1,4 +1,4 @@
-import { CATEGORIES, PRODUCTS } from '../data/catalog.js';
+import { listCategories, listProducts, getProduct } from '../services/catalog.js';
 import { SITE } from '../data/site.js';
 import { esc, lkr, breadcrumbs, whatsappLink } from '../layout.js';
 
@@ -11,36 +11,36 @@ export const productCard = (p) => `<li class="card card--product">
   <p class="price">${lkr(p.daily)} / day</p>
 </li>`;
 
-export function catalog(slug) {
-  const category = CATEGORIES.find((c) => c.slug === slug);
+export async function catalog(slug, env) {
+  const categories = await listCategories(env.DB);
+  const category = categories.find((c) => c.slug === slug);
   if (slug && !category) return null;
-  const list = category ? PRODUCTS.filter((p) => p.category === slug) : PRODUCTS;
-  const name = category ? category.name : 'Camping Equipment';
+  const list = await listProducts(env.DB, slug ?? null);
+  const name = category ? esc(category.name) : 'Camping Equipment';
   const chip = (href, label, active) => `<li><a href="${href}"${active ? ' aria-current="page"' : ''}>${label}</a></li>`;
   return {
-    title: `${name} Rental Sri Lanka`,
+    title: `${category ? category.name : name} Rental Sri Lanka`,
     description: `${name} for rent in Sri Lanka from ${SITE.name}.`,
     body: `<section class="section"><div class="container">
       ${breadcrumbs(category ? [['/equipment', 'Equipment'], [`/equipment/${slug}`, name]] : [['/equipment', 'Equipment']])}
       <h1>${name}</h1>
-      <ul class="chips">${chip('/equipment', 'All', !category)}${CATEGORIES.map((c) => chip(`/equipment/${c.slug}`, c.name, c.slug === slug)).join('')}</ul>
+      <ul class="chips">${chip('/equipment', 'All', !category)}${categories.map((c) => chip(`/equipment/${c.slug}`, esc(c.name), c.slug === slug)).join('')}</ul>
       ${list.length ? `<ul class="grid">${list.map(productCard).join('')}</ul>` : '<p>No equipment is listed in this category yet. <a href="/contact">Ask us about it</a>.</p>'}
     </div></section>`,
   };
 }
 
-export function product(slug) {
-  const p = PRODUCTS.find((x) => x.slug === slug);
+export async function product(slug, env) {
+  const p = await getProduct(env.DB, slug);
   if (!p) return null;
-  const category = CATEGORIES.find((c) => c.slug === p.category);
-  const related = PRODUCTS.filter((x) => x.slug !== p.slug).sort((a, b) => (b.category === p.category) - (a.category === p.category)).slice(0, 3);
+  const related = (await listProducts(env.DB)).filter((x) => x.slug !== p.slug).sort((a, b) => (b.category === p.category) - (a.category === p.category)).slice(0, 3);
   const book = whatsappLink(`Hi, I would like to book: ${p.name}. My dates are: `, 'Book This Equipment')
     || '<a class="btn btn--primary" href="/contact">Book This Equipment</a>';
   return {
     title: `${p.name} for Rent`,
     description: `${p.summary} Rent in Sri Lanka from ${SITE.name}.`,
     body: `<section class="section"><div class="container">
-      ${breadcrumbs([['/equipment', 'Equipment'], [`/equipment/${category.slug}`, category.name], [`/product/${p.slug}`, p.name]])}
+      ${breadcrumbs([['/equipment', 'Equipment'], [`/equipment/${p.category}`, p.categoryName], [`/product/${p.slug}`, p.name]])}
       <div class="split">
         <img class="photo" src="${IMG}" width="800" height="600" alt="${esc(p.name)} (photo coming soon)">
         <div>

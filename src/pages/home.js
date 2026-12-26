@@ -1,8 +1,8 @@
-import { PRODUCTS } from '../data/catalog.js';
+import { listProducts } from '../services/catalog.js';
 import { whatsappLink } from '../layout.js';
 import { productCard } from './equipment.js';
 
-export const home = () => ({
+export const home = async (_slug, env) => ({
   title: 'Camping Equipment Rental Sri Lanka',
   description: 'Rent tents, sleeping bags, camping chairs, cooking gear and more in Sri Lanka.',
   body: `
@@ -44,7 +44,7 @@ export const home = () => ({
     <section class="section section--sand">
       <div class="container">
         <h2>Popular rental equipment</h2>
-        <ul class="grid">${PRODUCTS.slice(0, 3).map(productCard).join('')}</ul>
+        <ul class="grid">${(await listProducts(env.DB)).slice(0, 3).map(productCard).join('')}</ul>
       </div>
     </section>
 
