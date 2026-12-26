@@ -1,11 +1,12 @@
 {
   "name": "camploverentals",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "deploy:admin": "node scripts/make-admin-config.js && wrangler deploy -c wrangler.admin.toml",
     "test": "node --test tests/*.test.js",
     "db:migrate": "wrangler d1 migrations apply camploverentals-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply camploverentals-db --remote",

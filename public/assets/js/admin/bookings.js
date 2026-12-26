@@ -1,4 +1,10 @@
 import { view, el, api, button, card, text, form, money, say } from './ui.js';
+import { whatsappUrl } from './whatsapp.js';
+
+function whatsappButton(booking, settings) {
+  const href = whatsappUrl(booking, settings);
+  return href ? el('a', { href, target: '_blank', rel: 'noopener', className: 'btn btn--ghost', textContent: 'WhatsApp customer' }) : '';
+}
 
 const LABEL = { confirmed: 'Confirm', ready: 'Ready for pickup', rented: 'Rented out', returned: 'Returned', cancelled: 'Cancel / reject' };
 const STATUSES = ['pending', 'confirmed', 'ready', 'rented', 'returned', 'cancelled'];
@@ -46,7 +52,7 @@ async function detail(booking) {
 
 export async function bookings(change) {
   if (change) filter = change;
-  const rows = await api(`bookings?${new URLSearchParams(filter)}`);
+  const [rows, settings] = await Promise.all([api(`bookings?${new URLSearchParams(filter)}`), api('settings')]);
   view.replaceChildren(
     el('h2', { textContent: 'Bookings' }),
     form([
@@ -62,6 +68,7 @@ export async function bookings(change) {
       b.notes ? text(`Note: ${b.notes}`) : '',
       b.hold_expires_at ? text(`Hold ends: ${new Date(`${b.hold_expires_at.replace(' ', 'T')}Z`).toLocaleString()}`) : '',
       button('Payments and details', () => detail(b), 'btn btn--primary'),
+      whatsappButton(b, settings),
       ...b.next.map((next) => button(LABEL[next], async () => {
         if (!confirm(`${LABEL[next]}: ${b.reference}?`)) return;
         try { await api(`bookings/${b.id}/status`, { method: 'POST', json: { status: next } }); } finally { await bookings(); }

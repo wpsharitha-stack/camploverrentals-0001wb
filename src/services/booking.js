@@ -170,7 +170,7 @@ export async function releaseExpiredHolds(db) {
 
 export async function listBookings(db, { status, search }) {
   const { results } = await db.prepare(`SELECT b.id, b.reference, b.status, b.start_date, b.end_date, b.total_cents, b.deposit_cents, b.notes, b.hold_expires_at,
-    c.name, c.phone, c.email,
+    c.name, c.phone, c.whatsapp, c.email,
     (SELECT group_concat(i.quantity || ' x ' || p.name, ', ') FROM booking_items i JOIN products p ON p.id = i.product_id WHERE i.booking_id = b.id) AS items
     FROM bookings b JOIN customers c ON c.id = b.customer_id
     WHERE (?1 = '' OR b.status = ?1) AND (?2 = '' OR instr(lower(b.reference || ' ' || c.name || ' ' || c.phone), lower(?2)) > 0)

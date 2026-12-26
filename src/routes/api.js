@@ -4,6 +4,7 @@ import { adminApi } from './admin-api.js';
 import { loadSettings } from '../services/settings.js';
 import { getQuote, createBooking, BookingError } from '../services/booking.js';
 import { validateSelection, validateCustomer } from '../validation/booking.js';
+import { notifyOwner } from '../services/notify.js';
 import { validateContact } from '../validation/contact.js';
 
 const reply = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
@@ -43,6 +44,7 @@ async function newBooking(request, env) {
   const errors = [...selection.errors, ...customer.errors];
   if (errors.length) return reply({ error: errors.join(' ') }, 400);
   const booking = await createBooking(env.DB, selection.data, customer.data);
+  await notifyOwner(env, `New booking request ${booking.reference}\n${selection.data.start} to ${selection.data.end}\nOpen the admin page to reply.`);
   const { paymentInstructions = '' } = await loadSettings(env.DB);
   return reply({ ...booking, paymentInstructions }, 201);
 }
@@ -58,6 +60,7 @@ async function createMessage(request, env) {
   if (errors.length) return reply({ error: errors.join(' ') }, 400);
   await env.DB.prepare('INSERT INTO contact_messages (name, email, phone, message) VALUES (?1, ?2, ?3, ?4)')
     .bind(data.name, data.email || null, data.phone || null, data.message).run();
+  await notifyOwner(env, 'New contact message. Open the admin page to read it.');
   return reply({ ok: true }, 201);
 }
 
