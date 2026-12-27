@@ -9,11 +9,14 @@ async function overview() {
   const data = await api('overview');
   const stats = [['Total bookings', data.total], ['Pending', data.pending], ['Confirmed', data.confirmed], ['Rented out', data.rented],
     ['Overdue returns', data.overdue], ['Rental revenue (verified)', money(data.revenue)]];
+  const stat = ([label, value]) => el('li', { className: `card stat${label === 'Overdue returns' && value > 0 ? ' stat--alert' : ''}` },
+    text(label), el('h3', { textContent: String(value) }));
   view.replaceChildren(
     el('h2', { textContent: 'Overview' }),
-    el('ul', { className: 'grid grid--compact' }, ...stats.map(([label, value]) => card(String(value), text(label)))),
+    el('ul', { className: 'grid grid--stats' }, ...stats.map(stat)),
     el('h2', { textContent: 'Stock today' }),
-    el('ul', { className: 'grid' }, ...data.stock.map((s) => card(s.name, text(`${s.reserved} held or out of ${s.total}`)))),
+    el('ul', { className: 'grid' }, ...data.stock.map((s) => card(s.name, text(`${s.reserved} held or out of ${s.total}`),
+      el('progress', { max: s.total || 1, value: s.reserved })))),
   );
 }
 
@@ -39,6 +42,11 @@ async function messages() {
   if (!rows.length) say('No messages yet.');
 }
 
+document.querySelector('#logout').addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  location.assign('/admin/login');
+});
+
 try {
   const me = await api('me');
   user.textContent = `Signed in as ${me.email} (${me.role})`;
@@ -59,7 +67,8 @@ try {
       tabs.querySelectorAll('button').forEach((b) => b.removeAttribute('aria-current'));
       tab.setAttribute('aria-current', 'page');
       await show();
-    }, 'chip');
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }, 'tab');
     return tab;
   }));
   tabs.querySelector('button').click();

@@ -1,2 +1,0 @@
-# Copy to .dev.vars for local admin testing. Never commit .dev.vars.
-DEV_ADMIN_EMAIL="you@example.com"

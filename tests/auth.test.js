@@ -1,27 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { verifyAccessToken } from '../src/middleware/auth.js';
+import { sha256, readToken, sessionCookie } from '../src/middleware/auth.js';
+import { deriveKey } from '../public/assets/js/admin/derive.js';
 
-const env = { TEAM_DOMAIN: 'https://team.cloudflareaccess.com', POLICY_AUD: 'aud-1' };
-const algorithm = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) };
-const pair = await crypto.subtle.generateKey(algorithm, true, ['sign', 'verify']);
-const jwk = { ...(await crypto.subtle.exportKey('jwk', pair.publicKey)), kid: 'k1' };
-const keys = async () => Response.json({ keys: [jwk] });
-const b64 = (v) => Buffer.from(v).toString('base64url');
+const token = 'a'.repeat(64);
+const request = (url, cookie) => new Request(url, { headers: cookie ? { Cookie: cookie } : {} });
 
-async function token(changes = {}) {
-  const claims = { iss: env.TEAM_DOMAIN, aud: [env.POLICY_AUD], exp: Date.now() / 1000 + 600, email: 'a@example.com', ...changes };
-  const unsigned = `${b64(JSON.stringify({ alg: 'RS256', kid: 'k1' }))}.${b64(JSON.stringify(claims))}`;
-  const signature = await crypto.subtle.sign(algorithm, pair.privateKey, new TextEncoder().encode(unsigned));
-  return `${unsigned}.${b64(new Uint8Array(signature))}`;
-}
-
-test('valid token gives the email', async () => assert.equal(await verifyAccessToken(await token(), env, keys), 'a@example.com'));
-test('expired token is rejected', async () => assert.equal(await verifyAccessToken(await token({ exp: 1 }), env, keys), null));
-test('wrong audience is rejected', async () => assert.equal(await verifyAccessToken(await token({ aud: ['x'] }), env, keys), null));
-test('changed payload is rejected', async () => {
-  const [h, , s] = (await token()).split('.');
-  const forged = b64(JSON.stringify({ iss: env.TEAM_DOMAIN, aud: env.POLICY_AUD, exp: 9e9, email: 'evil@example.com' }));
-  assert.equal(await verifyAccessToken(`${h}.${forged}.${s}`, env, keys), null);
+test('sha256 gives the known value', async () => assert.equal(await sha256('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'));
+test('the same email and password give the same key', async () => {
+  const key = await deriveKey(' Owner@Example.com ', 'correct horse battery');
+  assert.match(key, /^[a-f0-9]{64}$/);
+  assert.equal(key, await deriveKey('owner@example.com', 'correct horse battery'));
+  assert.notEqual(key, await deriveKey('other@example.com', 'correct horse battery'));
 });
-test('missing settings reject everything', async () => assert.equal(await verifyAccessToken(await token(), {}, keys), null));
+test('live cookie is HttpOnly, Secure and SameSite', () => {
+  const cookie = sessionCookie(request('https://x.dev/'), token, 60);
+  assert.match(cookie, /^__Host-session=/);
+  for (const flag of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/']) assert.match(cookie, new RegExp(flag));
+});
+test('only a well formed token is read', () => {
+  assert.equal(readToken(request('https://x.dev/', `a=1; __Host-session=${token}`)), token);
+  assert.equal(readToken(request('https://x.dev/', `session=${token}`)), null);
+  assert.equal(readToken(request('https://x.dev/', '__Host-session=nope')), null);
+  assert.equal(readToken(request('https://x.dev/')), null);
+});

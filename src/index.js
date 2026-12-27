@@ -2,7 +2,7 @@
 import { layout } from './layout.js';
 import { requireAdmin } from './middleware/auth.js';
 import { api } from './routes/api.js';
-import { admin } from './pages/admin.js';
+import { adminPage, loginPage } from './pages/admin.js';
 import { book } from './pages/book.js';
 import { releaseExpiredHolds } from './services/booking.js';
 import { serveImage } from './admin/images.js';
@@ -13,7 +13,6 @@ import { packages, destinations, destination, about, contact, faq, legal } from 
 
 const ROUTES = [
   [/^\/$/, home],
-  [/^\/admin$/, admin],
   [/^\/book$/, book],
   [/^\/equipment(?:\/([a-z0-9-]+))?$/, catalog],
   [/^\/product\/([a-z0-9-]+)$/, product],
@@ -51,6 +50,8 @@ function render(path, view, status = 200) {
   return new Response(layout({ path, ...view }), { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...SECURITY } });
 }
 
+const redirect = (url, path) => new Response(null, { status: 302, headers: { Location: new URL(path, url).href, 'Cache-Control': 'no-store' } });
+
 export default {
   // Runs on the cron schedule in wrangler.toml.
   async scheduled(_event, env) {
@@ -81,8 +82,13 @@ export default {
     try {
       await loadSettings(env.DB);
       // The admin page itself is protected too, not only its data.
-      if (path === '/admin' && !(await requireAdmin(request, env))) {
-        return new Response('Not authorised', { status: 401, headers: SECURITY });
+      if (path === '/admin' || path === '/admin/login') {
+        const signedIn = await requireAdmin(request, env);
+        if (path === '/admin' && !signedIn) return redirect(url, '/admin/login');
+        if (path === '/admin/login' && signedIn) return redirect(url, '/admin');
+        return new Response(path === '/admin' ? adminPage() : loginPage(), {
+          headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY },
+        });
       }
       for (const [pattern, page] of ROUTES) {
         const match = path.match(pattern);

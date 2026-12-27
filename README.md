@@ -1,32 +1,49 @@
-# Camp Love Rentals (camploverentals.lk) — Phase 06
+# Camp Love Rentals (camploverentals.lk) — Phase 06B
 
 ## අලුත් දේ
-Domain නැතිව live admin login, admin booking වල **WhatsApp customer** button, අලුත් booking එකකට Telegram alert (අවශ්‍ය නම්).
+- අපේම admin login page එක: `/admin/login` (email + password). Cloudflare Access අවශ්‍ය නැහැ.
+- අලුත් admin dashboard පෙනුම (sidebar, cards, phone එකට ගැළපේ).
 
-## Update කිරීම
-Files copy කරන්න (`wrangler.toml`, `site.js` zip එකේ නැහැ). ඉන්පසු `npm test`.
+## Update කිරීම (පිළිවෙළ වැදගත්)
+1. Files පරණ folder එක උඩට copy කරන්න.
+2. මේවා delete කරන්න: `scripts/make-admin-config.js`, `.dev.vars.example`, `.dev.vars`, `wrangler.admin.toml`
+3. Computer එකේ test කරන්න:
 
-## A. Live database එක
+```bash
+npm test
+npm run db:migrate
+npm run admin:password
+npm run dev
+```
+
+`http://localhost:8787/admin` open කරන්න.
+
+4. Live site එකට යවන්න:
+
 ```bash
 npm run db:migrate:remote
-npx wrangler d1 execute camploverentals-db --remote --command "INSERT OR IGNORE INTO users (email, role) VALUES ('you@example.com','owner')"
+npm run admin:password:remote
+git add -A
+git commit -m "Own admin login and new dashboard"
+git push
 ```
-ඉන්පසු `git add -A`, `git commit -m "Phase 06"`, `git push`.
 
-## B. Admin Worker (වෙනම address එකක්)
-1. `npm run deploy:admin` → `camploverentals-admin.<subdomain>.workers.dev` ලැබේ.
-2. Cloudflare → **Zero Trust → Access → Applications → Self-hosted**.
-3. Destinations හි හිස් "Public hostname" කොටස ඉවත් කර **+ Add Workers** → `camploverentals-admin` **පමණක්** තෝරන්න. (`camploverentals` තේරුවොත් customers ටත් login ඉල්ලයි.)
-4. Policy: **Allow → Emails →** ඔබේ email එක පමණයි. Save.
-5. Application එකේ **AUD tag** එක සහ Zero Trust **team domain** එක `wrangler.toml` හි දමන්න:
-```toml
-TEAM_DOMAIN = "https://YOUR-TEAM.cloudflareaccess.com"
-POLICY_AUD = "AUD-TAG"
-```
-6. නැවත `npm run deploy:admin`.
-7. `https://camploverentals-admin.<subdomain>.workers.dev/admin` open කර email එකට එන code එකෙන් ඇතුළු වන්න.
+Live admin: `https://<ඔබේ public site address>/admin`
 
-**වැදගත්:** code වෙනස් කළ පසු `git push` කරන්නේ public site එක පමණයි. Admin එක update කිරීමට `npm run deploy:admin` ද run කරන්න.
+5. Live login එක වැඩ කරන බව බැලූ **පසුව පමණක්**, Cloudflare හි `camploverentals-admin` Worker එක සහ එහි Access application එක delete කරන්න.
+   **`camploverentals` Worker එක delete නොකරන්න.** `wrangler.toml` හි `TEAM_DOMAIN`, `POLICY_AUD` පේළි ඉවත් කළ හැකියි.
+
+## Password
+- අවම අකුරු 12. වෙනත් තැනක භාවිත නොකළ password එකක් දමන්න.
+- **අමතක වුණොත්:** `npm run admin:password:remote` නැවත run කර එකම email එකට අලුත් password එකක් දමන්න.
+- වැරදි උත්සාහ 5කට පසු account එක මිනිත්තු 15කට lock වේ. Password reset කළොත් lock එක ඉවත් වේ.
+- Login එක පැය 8කින් ඉකුත් වේ.
+
+## පොදු errors
+- `no such column: password_hash` → `db:migrate` (හෝ `db:migrate:remote`) run කර නැහැ.
+- `Too many requests` → මිනිත්තුවක් ඉවසන්න.
+
+---
 
 ## C. Telegram alert (අවශ්‍ය නම් පමණයි)
 1. Telegram හි **@BotFather** → `/newbot` → token එක ලැබේ.
@@ -38,5 +55,3 @@ npx wrangler secret put TELEGRAM_CHAT_ID
 ```
 Token එක කිසිවෙකුට නොයවන්න, file එකකට නොලියන්න.
 
-## Domain එකක් ගත් පසුව
-Email notifications, online payment gateway (PayHere), SEO indexing.

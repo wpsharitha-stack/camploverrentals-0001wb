@@ -24,8 +24,8 @@ crons = ["*/15 * * * *"]
 
 # Cloudflare Access values (not secrets). Fill in after setting up Access.
 [vars]
-TEAM_DOMAIN = ""
-POLICY_AUD = ""
+TEAM_DOMAIN = "https://lucky-king-5277.cloudflareaccess.com"
+POLICY_AUD = "2ab3b8cb58b624f205ec2abbeae98149a93f5c9f453e963d3b76b9ed9377f018"
 
 # Product photos
 [[r2_buckets]]

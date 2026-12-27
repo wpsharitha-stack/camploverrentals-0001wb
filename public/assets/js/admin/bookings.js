@@ -9,6 +9,10 @@ function whatsappButton(booking, settings) {
 const LABEL = { confirmed: 'Confirm', ready: 'Ready for pickup', rented: 'Rented out', returned: 'Returned', cancelled: 'Cancel / reject' };
 const STATUSES = ['pending', 'confirmed', 'ready', 'rented', 'returned', 'cancelled'];
 const choice = (name, label, options) => ({ name, label, type: 'select', options });
+function withStatus(booking, node) {
+  node.dataset.status = booking.overdue ? 'overdue' : booking.status;
+  return node;
+}
 let filter = { status: '', search: '' };
 
 async function detail(booking) {
@@ -59,7 +63,7 @@ export async function bookings(change) {
       choice('status', 'Status', [['', 'All'], ...STATUSES.map((s) => [s, s])]),
       { name: 'search', label: 'Search (reference, name, phone)' },
     ], filter, 'Show', (values) => bookings(values)),
-    el('ul', { className: 'grid' }, ...rows.map((b) => card(
+    el('ul', { className: 'grid' }, ...rows.map((b) => withStatus(b, card(
       `${b.reference} · ${b.status}${b.overdue ? ' · OVERDUE' : ''}`,
       text(`${b.name} · ${b.phone}${b.email ? ` · ${b.email}` : ''}`),
       text(`${b.start_date} → ${b.end_date}`),
@@ -73,7 +77,7 @@ export async function bookings(change) {
         if (!confirm(`${LABEL[next]}: ${b.reference}?`)) return;
         try { await api(`bookings/${b.id}/status`, { method: 'POST', json: { status: next } }); } finally { await bookings(); }
       })),
-    ))),
+    )))),
   );
   if (!rows.length) say('No bookings found.');
 }

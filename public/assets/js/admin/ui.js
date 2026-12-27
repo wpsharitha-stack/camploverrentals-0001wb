@@ -16,6 +16,7 @@ export async function api(path, { method = 'GET', json, ...rest } = {}) {
   if (json) Object.assign(options, { body: JSON.stringify(json), headers: { 'Content-Type': 'application/json' } });
   const response = await fetch(`/api/admin/${path}`, options);
   const result = await response.json().catch(() => ({}));
+  if (response.status === 401) location.assign('/admin/login');
   if (!response.ok) throw new Error(result.error ?? 'Something went wrong');
   return result;
 }

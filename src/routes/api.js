@@ -1,5 +1,5 @@
 import { listCategories, listProducts, getProduct } from '../services/catalog.js';
-import { requireAdmin } from '../middleware/auth.js';
+import { requireAdmin, login, logout, sessionCookie, SESSION_SECONDS } from '../middleware/auth.js';
 import { adminApi } from './admin-api.js';
 import { loadSettings } from '../services/settings.js';
 import { getQuote, createBooking, BookingError } from '../services/booking.js';
@@ -49,6 +49,27 @@ async function newBooking(request, env) {
   return reply({ ...booking, paymentInstructions }, 201);
 }
 
+async function signIn(request, env) {
+  const { input, error } = await readJson(request, env, 'login');
+  if (error) return error;
+  const email = String(input.email ?? '').trim().toLowerCase().slice(0, 200);
+  const key = String(input.key ?? '');
+  const token = email && /^[a-f0-9]{64}$/.test(key) ? await login(env, email, key) : null;
+  // One message for every failure, so it does not reveal which emails exist.
+  if (!token) return reply({ error: 'Email or password is wrong. After 5 wrong tries, wait 15 minutes.' }, 401);
+  const response = reply({ ok: true });
+  response.headers.set('Set-Cookie', sessionCookie(request, token, SESSION_SECONDS));
+  return response;
+}
+
+async function signOut(request, env) {
+  if (!sameOrigin(request)) return reply({ error: 'Forbidden' }, 403);
+  await logout(request, env);
+  const response = reply({ ok: true });
+  response.headers.set('Set-Cookie', sessionCookie(request, '', 0));
+  return response;
+}
+
 async function createMessage(request, env) {
   const { input, error } = await readJson(request, env, 'contact');
   if (error) return error;
@@ -83,6 +104,8 @@ async function route(request, env) {
     return adminApi(request, env, user);
   }
 
+  if (method === 'POST' && pathname === '/api/auth/login') return signIn(request, env);
+  if (method === 'POST' && pathname === '/api/auth/logout') return signOut(request, env);
   if (method === 'POST' && pathname === '/api/quote') return priceQuote(request, env);
   if (method === 'POST' && pathname === '/api/bookings') return newBooking(request, env);
 

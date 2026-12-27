@@ -1,13 +1,53 @@
-export const admin = () => ({
-  title: 'Admin',
-  description: 'Admin area.',
-  noindex: true,
-  body: `<section class="section admin"><div class="container">
-    <h1>Admin</h1>
-    <p id="admin-user">Loading…</p>
-    <nav class="chips" id="admin-tabs" aria-label="Admin sections"></nav>
-    <p id="admin-notice" role="alert"></p>
-    <div id="admin-view"></div>
-    <script type="module" src="/assets/js/admin/main.js"></script>
-  </div></section>`,
-});
+// Admin screens have their own layout, without the public header and footer.
+const page = (title, bodyClass, body, script) => `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>${title} | Camp Love Rentals</title>
+  <meta name="theme-color" content="#102b24">
+  <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+  <script type="module" src="${script}"></script>
+</head>
+<body class="${bodyClass}">${body}</body>
+</html>`;
+
+const brand = '<div class="brand"><img src="/assets/icons/logo.svg" width="36" height="36" alt=""><span>Camp Love<small>Admin</small></span></div>';
+
+export const loginPage = () => page('Admin login', 'login', `
+  <main class="login__card">
+    ${brand}
+    <h1>Welcome back</h1>
+    <p class="muted">Sign in to manage bookings and equipment.</p>
+    <form id="login-form" method="post">
+      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <label class="check"><input type="checkbox" id="show-password"> Show password</label>
+      <p id="login-error" role="alert"></p>
+      <button type="submit" class="btn btn--primary">Sign in</button>
+    </form>
+    <p class="muted small">Forgot your password? Reset it from your computer (see README).</p>
+    <p class="small"><a href="/">← Back to website</a></p>
+  </main>`, '/assets/js/admin/login.js');
+
+export const adminPage = () => page('Admin', 'dash', `
+  <aside class="side">
+    ${brand}
+    <nav id="admin-tabs" aria-label="Admin sections"></nav>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <p id="admin-user">Loading…</p>
+      <div class="top__actions">
+        <a class="btn btn--ghost" href="/" target="_blank" rel="noopener">View website</a>
+        <button type="button" class="btn btn--ghost" id="logout">Log out</button>
+      </div>
+    </header>
+    <main>
+      <p id="admin-notice" role="alert"></p>
+      <div id="admin-view"></div>
+    </main>
+  </div>`, '/assets/js/admin/main.js');
