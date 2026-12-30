@@ -1,4 +1,4 @@
-# Camp Love Rentals — version 1.3.0
+# Camp Love Rentals — version 1.3.1
 
 Update: `npm test`, `npm run dev`, ඉන්පසු `git add -A`, `git commit -m "Version 1.3.0"`, `git push`.
 මේ version එකේ අලුත් migration නැහැ (1.2.0 හි 0004 තවම run කර නැත්නම් `npm run db:migrate:remote`).

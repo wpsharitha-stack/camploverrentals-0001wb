@@ -65,7 +65,7 @@ export async function product(slug, env, origin) {
             <dt>Total quantity</dt><dd>${p.quantity}</dd>
             <dt>Availability</dt><dd>Confirmed by us for your dates</dd>
           </dl>
-          <p>${book}</p>
+          <div class="product-actions">${book}</div>
           <p>A booking is confirmed only after we confirm it with you.</p>
         </div>
       </div>
