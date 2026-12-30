@@ -114,7 +114,7 @@ export async function createBooking(db, selection, customer) {
     if (String(error.message).includes('CHECK constraint')) throw new BookingError('Sorry, not enough stock for these dates.');
     throw error;
   }
-  return { reference, total: price.total, deposit: price.deposit, days: price.days };
+  return { reference, total: price.total, deposit: price.deposit, days: price.days, items: totals(price.lines).map(({ name, quantity }) => ({ name, quantity })) };
 }
 
 export const NEXT_STATUS = {

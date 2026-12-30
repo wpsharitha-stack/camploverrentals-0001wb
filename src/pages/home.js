@@ -4,7 +4,7 @@ import { SITE } from '../data/site.js';
 import { listTestimonials, listCategories, listFaqs } from '../services/catalog.js';
 import { jsonLd, businessData } from '../seo.js';
 import { SLIDES } from '../data/slides.js';
-import { categoryIcon } from '../icons.js';
+import { categoryIcon, CHAT, HELP } from '../icons.js';
 import { faqPanel } from '../faq.js';
 import { productCard } from './equipment.js';
 
@@ -109,8 +109,10 @@ export const home = async (_slug, env, origin) => ({
       <div class="container">
         <h2>Questions</h2>
         ${faqPanel((await listFaqs(env.DB)).slice(0, 4), ' faq--short')}
-        <p><a class="btn btn--primary" href="/faq">All questions</a></p>
-        <p>${whatsappLink('Hi, I have a question about renting.')}</p>
+        <div class="faq-actions">
+          <a class="btn btn--primary" href="/faq">${HELP}<span>All Questions</span></a>
+          ${whatsappLink('Hi, I have a question about renting.', 'Ask WhatsApp', 'btn btn--whatsapp', CHAT)}
+        </div>
       </div>
     </section>
   `,

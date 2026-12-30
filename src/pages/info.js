@@ -3,6 +3,7 @@ import { listCategories, listPackages, listDestinations, getDestination, listFaq
 import { SITE } from '../data/site.js';
 import { jsonLd, faqData } from '../seo.js';
 import { CHAT } from '../icons.js';
+import { socialLinks } from '../social.js';
 import { faqPanel } from '../faq.js';
 import { esc, lkr, breadcrumbs, whatsappLink } from '../layout.js';
 
@@ -59,6 +60,7 @@ export function contact() {
   const wa = whatsappLink(`Hi ${SITE.name}, I would like to ask about renting equipment. My dates are: `, 'Start a WhatsApp chat', 'btn btn--whatsapp', CHAT);
   return page([['/contact', 'Contact']], 'Contact Us', `Contact ${SITE.name}.`,
     `${rows ? `<dl class="facts">${rows}</dl>` : ''}${wa ? `<div class="card wa-card"><h2>Chat on WhatsApp</h2><p>The message is filled in for you. Add your dates and press send.</p>${wa}</div>` : ''}
+    ${socialLinks() && `<h2>Follow us</h2>${socialLinks(' social--light')}`}
     <h2>Send us a message</h2>
     <form class="form" id="contact-form">
       <label>Name<input name="name" required maxlength="80" autocomplete="name"></label>

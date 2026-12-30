@@ -1,5 +1,6 @@
 import { SITE } from './data/site.js';
 import { LEGAL } from './data/content.js';
+import { socialLinks } from './social.js';
 import { MENU, CLOSE, CHAT } from './icons.js';
 
 export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,6 +34,7 @@ function footer() {
       <div class="footer__about">
         <p class="footer__brand"><img src="/assets/icons/logo.svg" width="40" height="40" alt="">${esc(SITE.name)}</p>
         <p>Camping and outdoor equipment rental, Sri Lanka.</p>
+        ${socialLinks()}
       </div>
       <nav aria-label="Footer"><h2>Explore</h2>${links(NAV)}</nav>
       <nav aria-label="Policies"><h2>Policies</h2>${links(Object.entries(LEGAL).map(([slug, [name]]) => [`/legal/${slug}`, name]))}</nav>

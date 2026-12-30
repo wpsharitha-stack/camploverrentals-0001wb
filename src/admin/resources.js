@@ -54,7 +54,8 @@ export const RESOURCES = {
 
 export const SETTINGS = [
   f('name', 'Business name'), f('whatsapp', 'WhatsApp (94XXXXXXXXX)'), f('phone', 'Phone'), f('email', 'Email'),
-  f('address', 'Pickup address', 'textarea'), f('mapUrl', 'Google Maps link'), f('heroTitle', 'Homepage heading'),
+  f('address', 'Pickup address', 'textarea'), f('mapUrl', 'Google Maps link'),
+  f('facebookUrl', 'Facebook page link'), f('instagramUrl', 'Instagram link'), f('youtubeUrl', 'YouTube link'), f('tiktokUrl', 'TikTok link'), f('heroTitle', 'Homepage heading'),
   f('heroText', 'Homepage text', 'textarea'), f('rentalRules', 'Rental rules (shown on booking page)', 'textarea'),
   f('paymentInstructions', 'Payment instructions (shown after booking)', 'textarea'), f('preview', 'Preview mode (demo banner, hidden from Google)', 'bool'),
 ];

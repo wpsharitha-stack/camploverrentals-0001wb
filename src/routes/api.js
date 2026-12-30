@@ -6,6 +6,7 @@ import { getQuote, createBooking, BookingError } from '../services/booking.js';
 import { validateSelection, validateCustomer } from '../validation/booking.js';
 import { notifyOwner } from '../services/notify.js';
 import { validateContact } from '../validation/contact.js';
+import { adminPhone, bookingMessage } from '../services/booking-message.js';
 import { issueUploadToken, saveDocument } from '../services/documents.js';
 
 const reply = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
@@ -44,11 +45,14 @@ async function newBooking(request, env) {
   const customer = validateCustomer(input);
   const errors = [...selection.errors, ...customer.errors];
   if (errors.length) return reply({ error: errors.join(' ') }, 400);
-  const booking = await createBooking(env.DB, selection.data, customer.data);
+  const { items, ...booking } = await createBooking(env.DB, selection.data, customer.data);
   await notifyOwner(env, `New booking request ${booking.reference}\n${selection.data.start} to ${selection.data.end}\nOpen the admin page to reply.`);
-  const { paymentInstructions = '' } = await loadSettings(env.DB);
+  const settings = await loadSettings(env.DB);
+  const { paymentInstructions = '' } = settings;
+  const phone = adminPhone(env, settings);
+  const whatsapp = phone ? { phone, message: bookingMessage({ ...booking, items, customer: customer.data, selection: selection.data }) } : null;
   const uploadToken = input.idUpload === true ? await issueUploadToken(env, booking.reference) : null;
-  return reply({ ...booking, paymentInstructions, ...(uploadToken && { uploadToken }) }, 201);
+  return reply({ ...booking, paymentInstructions, ...(whatsapp && { whatsapp }), ...(uploadToken && { uploadToken }) }, 201);
 }
 
 // The raw file is the request body. Only the person who just made the booking has the token.

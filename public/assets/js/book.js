@@ -134,7 +134,7 @@ async function sendId(reference, token, file) {
 }
 
 // The booking is already saved at this point, so a failed upload can simply be tried again.
-function uploadStatus(result, file) {
+function uploadStatus(result, file, onStatus) {
   const box = document.createElement('div');
   box.setAttribute('role', 'status');
   const attempt = async () => {
@@ -143,7 +143,9 @@ function uploadStatus(result, file) {
       if (!result.uploadToken) throw new Error('Upload is not available right now.');
       await sendId(result.reference, result.uploadToken, file);
       box.replaceChildren(line('Your ID document was received.'));
+      onStatus('uploaded');
     } catch (error) {
+      onStatus('upload failed, I will show it at pickup');
       const retry = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Try the upload again', className: 'btn btn--ghost' });
       retry.addEventListener('click', attempt);
       box.replaceChildren(line(`Your booking request is saved, but the ID was not uploaded: ${error.message} You can show your ID at pickup.`), ...(result.uploadToken ? [retry] : []));
@@ -182,12 +184,17 @@ form.addEventListener('submit', async (event) => {
       line('This booking is not confirmed yet. We will contact you.'),
       ...(result.paymentInstructions ? [Object.assign(line(result.paymentInstructions), { className: 'pre' })] : []),
     );
-    if (form.dataset.whatsapp) {
-      const link = Object.assign(document.createElement('a'), { textContent: 'Message us on WhatsApp', className: 'btn btn--primary', target: '_blank', rel: 'noopener' });
-      link.href = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(`Hi, my booking reference is ${result.reference}.`)}`;
-      done.append(link);
+    // A normal link the customer taps: nothing pops up by itself, and the request is saved either way.
+    let setIdStatus = () => {};
+    if (result.whatsapp) {
+      const link = Object.assign(document.createElement('a'), { textContent: 'Send details on WhatsApp', className: 'btn btn--whatsapp', target: '_blank', rel: 'noopener noreferrer' });
+      setIdStatus = (state) => {
+        link.href = `https://wa.me/${result.whatsapp.phone}?text=${encodeURIComponent(`${result.whatsapp.message}\nID document: ${state}`)}`;
+      };
+      setIdStatus(file ? 'upload not confirmed yet' : 'not uploaded, I will show it at pickup');
+      done.append(line('To tell us faster, tap the button and then press Send in WhatsApp.'), link);
     }
-    if (file) done.append(uploadStatus(result, file));
+    if (file) done.append(uploadStatus(result, file, setIdStatus));
     form.replaceWith(done);
     done.scrollIntoView({ block: 'center' });
   } catch (error) {

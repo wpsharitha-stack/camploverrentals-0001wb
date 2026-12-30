@@ -20,14 +20,3 @@ if (button && nav) {
     }
   });
 }
-
-// FAQ: an opened answer scrolls into view inside its own panel, so the page itself does not move.
-for (const panel of document.querySelectorAll('.faq')) {
-  panel.addEventListener('toggle', (event) => {
-    const item = event.target;
-    if (!item.open) return;
-    const below = item.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom;
-    const above = item.getBoundingClientRect().top - panel.getBoundingClientRect().top;
-    if (below > 0) panel.scrollBy({ top: Math.min(below + 8, above), behavior: 'smooth' });
-  }, true);
-}

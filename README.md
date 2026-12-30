@@ -1,3 +1,14 @@
+# Camp Love Rentals — version 1.3.0
+
+Update: `npm test`, `npm run dev`, ඉන්පසු `git add -A`, `git commit -m "Version 1.3.0"`, `git push`.
+මේ version එකේ අලුත් migration නැහැ (1.2.0 හි 0004 තවම run කර නැත්නම් `npm run db:migrate:remote`).
+
+## සැබෑ අගයන් දිය යුතු තැන් (Admin > Settings)
+- WhatsApp (94XXXXXXXXX). අවශ්‍ය නම් wrangler.toml `[vars]` හි `ADMIN_WHATSAPP` මගින් override කළ හැක.
+- Facebook, Instagram, YouTube, TikTok links (https://). හිස් නම් Preview mode on ඇති විට පමණක් placeholder පෙනේ.
+
+---
+
 # Camp Love Rentals — version 1.2.0
 
 ## අලුත් දේ
