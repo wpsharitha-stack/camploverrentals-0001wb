@@ -1,10 +1,15 @@
 /* Design system: change a colour or size here and the whole site follows. */
 :root {
-  --forest: #183d32;
-  --deep: #102b24;
+  /* Brand colours: main #2c908e, secondary #f36d06, third #e9dfc9.
+     --brand-strong and --forest are deeper shades of the main colour so that text stays readable. */
+  --brand: #2c908e;
+  --brand-strong: #247977;
+  --forest: #1d6665;
+  --deep: #0e3b3a;
+  --on-orange: #082423;
   --sand: #e9dfc9;
   --off-white: #f8f7f2;
-  --orange: #e67e3d;
+  --orange: #f36d06;
   --text: #202821;
   --muted: #55605a;
   --white: #fff;
@@ -19,6 +24,6 @@
   --space-5: 4rem;
 
   --radius: 14px;
-  --shadow: 0 8px 24px rgb(16 43 36 / 0.1);
+  --shadow: 0 8px 24px rgb(14 59 58 / 0.1);
   --header-h: 64px;
 }

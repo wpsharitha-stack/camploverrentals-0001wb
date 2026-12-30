@@ -1,5 +1,6 @@
 import { listCategories, listProducts, getProduct } from '../services/catalog.js';
 import { SITE } from '../data/site.js';
+import { jsonLd, productData } from '../seo.js';
 import { esc, lkr, breadcrumbs, whatsappLink } from '../layout.js';
 
 const IMG = '/assets/images/placeholder.svg';
@@ -26,15 +27,16 @@ export async function catalog(slug, env) {
     title: `${category ? category.name : name} Rental Sri Lanka`,
     description: `${name} for rent in Sri Lanka from ${SITE.name}.`,
     body: `<section class="section"><div class="container">
-      ${breadcrumbs(category ? [['/equipment', 'Equipment'], [`/equipment/${slug}`, name]] : [['/equipment', 'Equipment']])}
+      ${breadcrumbs(category ? [['/equipment', 'Equipment'], [`/equipment/${slug}`, category.name]] : [['/equipment', 'Equipment']])}
       <h1>${name}</h1>
       <ul class="chips">${chip('/equipment', 'All', !category)}${categories.map((c) => chip(`/equipment/${c.slug}`, esc(c.name), c.slug === slug)).join('')}</ul>
+      <h2 class="sr-only">Equipment list</h2>
       ${list.length ? `<ul class="grid">${list.map(productCard).join('')}</ul>` : '<p>No equipment is listed in this category yet. <a href="/contact">Ask us about it</a>.</p>'}
     </div></section>`,
   };
 }
 
-export async function product(slug, env) {
+export async function product(slug, env, origin) {
   const p = await getProduct(env.DB, slug);
   if (!p) return null;
   const related = (await listProducts(env.DB)).filter((x) => x.slug !== p.slug).sort((a, b) => (b.category === p.category) - (a.category === p.category)).slice(0, 3);
@@ -43,6 +45,8 @@ export async function product(slug, env) {
   return {
     title: `${p.name} for Rent`,
     description: `${p.summary} Rent in Sri Lanka from ${SITE.name}.`,
+    data: jsonLd(productData(p, origin)),
+    ...(p.images[0] && { image: `/images/${p.images[0].key}` }),
     body: `<section class="section"><div class="container">
       ${breadcrumbs([['/equipment', 'Equipment'], [`/equipment/${p.category}`, p.categoryName], [`/product/${p.slug}`, p.name]])}
       <div class="split">

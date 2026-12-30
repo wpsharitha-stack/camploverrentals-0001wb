@@ -18,7 +18,7 @@ export function breadcrumbs(items) {
     i === all.length - 1 ? `<li aria-current="page">${esc(label)}</li>` : `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ol></nav>`;
 }
 
-export function layout({ path, title, description, body, noindex = false }) {
+export function layout({ path, title, description, body, origin, image = '/assets/images/og.jpg', data = '', noindex = false }) {
   const full = `${title} | ${SITE.name}`;
   return `<!doctype html>
 <html lang="en">
@@ -27,12 +27,16 @@ export function layout({ path, title, description, body, noindex = false }) {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${esc(full)}</title>
   <meta name="description" content="${esc(description)}">
-  ${noindex || SITE.preview ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE.url}${path}">`}
+  ${noindex || SITE.preview ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(origin + path)}">`}
   <meta property="og:type" content="website">
   <meta property="og:title" content="${esc(full)}">
   <meta property="og:description" content="${esc(description)}">
-  <meta property="og:url" content="${SITE.url}${esc(path)}">
-  <meta name="theme-color" content="#102b24">
+  <meta property="og:url" content="${esc(origin + path)}">
+  <meta property="og:site_name" content="${esc(SITE.name)}">
+  <meta property="og:image" content="${esc(origin + image)}">
+  <meta name="twitter:card" content="summary_large_image">
+  ${SITE.preview ? '' : data}
+  <meta name="theme-color" content="#247977">
   <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/tokens.css">
   <link rel="stylesheet" href="/assets/css/styles.css">
@@ -49,7 +53,7 @@ export function layout({ path, title, description, body, noindex = false }) {
         `<li><a href="${href}"${path.startsWith(href) ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul></nav>
     </div>
   </header>
-  ${SITE.preview ? '<p class="notice">Preview site: equipment, prices and quantities are demo data.</p>' : ''}
+  ${SITE.preview ? '<aside class="notice" aria-label="Preview notice">Preview site: equipment, prices and quantities are demo data.</aside>' : ''}
   <main id="main">${body}</main>
   <footer class="footer">
     <div class="container">

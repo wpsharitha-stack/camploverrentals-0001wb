@@ -6,7 +6,7 @@ const page = (title, bodyClass, body, script) => `<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>${title} | Camp Love Rentals</title>
-  <meta name="theme-color" content="#102b24">
+  <meta name="theme-color" content="#247977">
   <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/tokens.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
@@ -48,6 +48,7 @@ export const adminPage = () => page('Admin', 'dash', `
     </header>
     <main>
       <p id="admin-notice" role="alert"></p>
+      <h1 class="sr-only">Admin dashboard</h1>
       <div id="admin-view"></div>
     </main>
   </div>`, '/assets/js/admin/main.js');

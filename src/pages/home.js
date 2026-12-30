@@ -1,7 +1,8 @@
 import { listProducts } from '../services/catalog.js';
 import { whatsappLink, esc } from '../layout.js';
 import { SITE } from '../data/site.js';
-import { listTestimonials } from '../services/catalog.js';
+import { listTestimonials, listCategories, listFaqs } from '../services/catalog.js';
+import { jsonLd, businessData } from '../seo.js';
 import { productCard } from './equipment.js';
 
 async function reviews(db) {
@@ -11,7 +12,8 @@ async function reviews(db) {
     : '<p>Reviews from our renters will appear here after their trips.</p>';
 }
 
-export const home = async (_slug, env) => ({
+export const home = async (_slug, env, origin) => ({
+  data: jsonLd(businessData(origin)),
   title: 'Camping Equipment Rental Sri Lanka',
   description: 'Rent tents, sleeping bags, camping chairs, cooking gear and more in Sri Lanka.',
   body: `
@@ -31,22 +33,7 @@ export const home = async (_slug, env) => ({
       <div class="container">
         <h2>Equipment categories</h2>
         <p class="lead">Choose a category to see the equipment.</p>
-        <ul class="grid grid--compact">
-          <li class="card"><a href="/equipment/camping-tents">Camping Tents</a></li>
-          <li class="card"><a href="/equipment/sleeping-bags">Sleeping Bags</a></li>
-          <li class="card"><a href="/equipment/sleeping-mats">Sleeping Mats</a></li>
-          <li class="card"><a href="/equipment/camping-chairs">Camping Chairs</a></li>
-          <li class="card"><a href="/equipment/camping-tables">Camping Tables</a></li>
-          <li class="card"><a href="/equipment/cooking-equipment">Cooking Equipment</a></li>
-          <li class="card"><a href="/equipment/gas-stoves">Portable Gas Stoves</a></li>
-          <li class="card"><a href="/equipment/camping-lights">Camping Lights</a></li>
-          <li class="card"><a href="/equipment/lanterns">Lanterns</a></li>
-          <li class="card"><a href="/equipment/backpacks">Backpacks</a></li>
-          <li class="card"><a href="/equipment/hiking-equipment">Hiking Equipment</a></li>
-          <li class="card"><a href="/equipment/power-stations">Power Stations</a></li>
-          <li class="card"><a href="/equipment/outdoor-accessories">Outdoor Accessories</a></li>
-          <li class="card"><a href="/equipment/camping-bundles">Camping Bundles</a></li>
-        </ul>
+        <ul class="grid grid--compact">${(await listCategories(env.DB)).map((c) => `<li class="card"><a href="/equipment/${c.slug}">${esc(c.name)}</a></li>`).join('')}</ul>
       </div>
     </section>
 
@@ -102,10 +89,7 @@ export const home = async (_slug, env) => ({
     <section class="section" id="faq">
       <div class="container">
         <h2>Questions</h2>
-        <details><summary>How do rentals work?</summary><p>You choose equipment and dates, send a request, and we confirm availability.</p></details>
-        <details><summary>Is a deposit required?</summary><p>A refundable security deposit may apply. The amount will be shown before you book.</p></details>
-        <details><summary>Is delivery available?</summary><p>Pickup and delivery options will be published with the catalogue.</p></details>
-        <details><summary>When is my booking confirmed?</summary><p>Only after we confirm it with you.</p></details>
+        ${(await listFaqs(env.DB)).slice(0, 4).map((f) => `<details><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`).join('')}
         <p><a class="btn btn--primary" href="/faq">All questions</a></p>
         <p>${whatsappLink('Hi, I have a question about renting.')}</p>
       </div>

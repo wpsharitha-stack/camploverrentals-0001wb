@@ -1,6 +1,7 @@
 import { LEGAL } from '../data/content.js';
 import { listCategories, listPackages, listDestinations, getDestination, listFaqs } from '../services/catalog.js';
 import { SITE } from '../data/site.js';
+import { jsonLd, faqData } from '../seo.js';
 import { esc, lkr, breadcrumbs, whatsappLink } from '../layout.js';
 
 const page = (crumbs, title, description, inner) => ({
@@ -69,12 +70,20 @@ export function contact() {
     <script type="module" src="/assets/js/contact.js"></script>`);
 }
 
-export const faq = async (_slug, env) => page([['/faq', 'FAQ']], 'Frequently Asked Questions', 'Rental periods, deposits, returns, damage, cancellations, delivery and payment.',
-  (await listFaqs(env.DB)).map((f) => `<details><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`).join(''));
+export async function faq(_slug, env) {
+  const list = await listFaqs(env.DB);
+  return {
+    ...page([['/faq', 'FAQ']], 'Frequently Asked Questions', 'Rental periods, deposits, returns, damage, cancellations, delivery and payment.',
+      list.map((f) => `<details><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`).join('')),
+    data: jsonLd(faqData(list)),
+  };
+}
 
 export function legal(slug) {
   if (!Object.hasOwn(LEGAL, slug)) return null;
   const [title, sections] = LEGAL[slug];
-  return page([[`/legal/${slug}`, title]], title, `${title} of ${SITE.name}.`,
+  const view = page([[`/legal/${slug}`, title]], title, `${title} of ${SITE.name}.`,
     `<p><strong>Draft template. Not yet approved by the business owner.</strong></p>${sections.map(([h, t]) => `<h2>${h}</h2><p>${t}</p>`).join('')}`);
+  // Drafts stay out of search results until the owner approves them.
+  return { ...view, noindex: true };
 }

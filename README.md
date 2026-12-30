@@ -1,4 +1,25 @@
-# Camp Love Rentals (camploverentals.lk) — Phase 06B
+# Camp Love Rentals (camploverentals.lk) — Phase 07
+
+## අලුත් දේ
+- SEO: `/sitemap.xml`, `/robots.txt`, share image, structured data, නිවැරදි canonical links
+- Security headers (HSTS, Permissions-Policy, තද CSP)
+- Accessibility නිවැරදි කිරීම්
+- Homepage categories සහ questions දැන් admin හි දත්ත වලින් එයි
+
+## Update කිරීම
+1. Files පරණ folder එක උඩට copy කරන්න.
+2. **`public/robots.txt` delete කරන්න** (දැන් code එකෙන් හැදේ).
+3. `npm test` සහ `npm run dev`, ඉන්පසු `git add -A`, `git commit -m "Phase 07"`, `git push`.
+
+Database migration අවශ්‍ය නැහැ.
+
+## Google හි පෙන්වීම
+Admin → Settings → **Preview mode** off කළ විට පමණයි sitemap එක ලැබෙන්නේ. සැබෑ දත්ත දමා legal pages අනුමත කළ පසු off කරන්න.
+Domain එකක් ගත් පසු `wrangler.toml` හි `[vars]` යටට `SITE_URL = "https://camploverentals.lk"` එකතු කරන්න.
+
+---
+
+# කලින් phase එකේ සටහන් (admin login)
 
 ## අලුත් දේ
 - අපේම admin login page එක: `/admin/login` (email + password). Cloudflare Access අවශ්‍ය නැහැ.
