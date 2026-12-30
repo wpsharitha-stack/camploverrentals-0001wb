@@ -1,6 +1,6 @@
 {
   "name": "camploverentals",
-  "version": "0.8.1",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,8 @@
     "db:seed": "wrangler d1 execute camploverentals-db --local --file=seed/demo.sql",
     "db:seed:remote": "wrangler d1 execute camploverentals-db --remote --file=seed/demo.sql",
     "admin:password": "node scripts/set-password.js",
-    "admin:password:remote": "node scripts/set-password.js --remote"
+    "admin:password:remote": "node scripts/set-password.js --remote",
+    "db:backup": "wrangler d1 export camploverentals-db --remote --output=backup.sql"
   },
   "devDependencies": {
     "wrangler": "^4.36.0"

@@ -1,6 +1,6 @@
 // Overview, booking details, payments, returns and customers.
 import { BookingError } from '../services/booking.js';
-import { todayInColombo } from '../services/pricing.js';
+import { todayInColombo, addDays } from '../services/pricing.js';
 
 const all = async (db, sql, ...p) => (await db.prepare(sql).bind(...p).all()).results;
 
@@ -12,7 +12,22 @@ export async function overview(db) {
   const money = await db.prepare("SELECT COALESCE(SUM(amount_cents), 0) AS revenue FROM payments WHERE type = 'rental' AND status = 'verified'").first();
   const stock = await all(db, `SELECT p.name, p.total_qty AS total, COALESCE(i.reserved, 0) AS reserved
     FROM products p LEFT JOIN inventory_days i ON i.product_id = p.id AND i.day = ?1 WHERE p.active = 1 ORDER BY p.name LIMIT 100`, todayInColombo());
-  return { ...counts, revenue: money.revenue, stock };
+  const today = todayInColombo();
+  // The last six calendar months, oldest first, including months with no income.
+  const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 6 + i, 1)).toISOString().slice(0, 7));
+  const sums = await all(db, "SELECT substr(paid_at, 1, 7) AS month, SUM(amount_cents) AS cents FROM payments WHERE type = 'rental' AND status = 'verified' AND paid_at >= ?1 GROUP BY month", `${months[0]}-01`);
+  const statuses = await all(db, 'SELECT status, COUNT(*) AS n FROM bookings GROUP BY status');
+  const list = (where, order, ...p) => all(db, `SELECT b.reference, b.status, b.start_date, b.end_date, b.total_cents, c.name, c.phone
+    FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE ${where} ORDER BY ${order} LIMIT 6`, ...p);
+  const week = addDays(today, 7);
+  return {
+    ...counts, revenue: money.revenue, stock, today,
+    months: months.map((month) => ({ month, cents: sums.find((s) => s.month === month)?.cents ?? 0 })),
+    byStatus: Object.fromEntries(statuses.map((s) => [s.status, s.n])),
+    requests: await list("b.status = 'pending'", 'b.id DESC'),
+    pickups: await list("b.status IN ('confirmed', 'ready') AND b.start_date <= ?1", 'b.start_date', week),
+    returns: await list("b.status = 'rented' AND b.end_date <= ?1", 'b.end_date', week),
+  };
 }
 
 export async function bookingDetail(db, id) {

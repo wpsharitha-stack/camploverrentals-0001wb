@@ -62,7 +62,7 @@ export function layout({ path, title, description, body, origin, image = '/asset
       <p>&copy; ${new Date().getFullYear()} camploverentals.lk</p>
     </div>
   </footer>
-  ${whatsappLink(`Hi ${SITE.name}, I would like to ask about renting equipment.`, 'WhatsApp', 'btn wa-float')}
+  <aside aria-label="WhatsApp">${whatsappLink(`Hi ${SITE.name}, I would like to ask about renting equipment.`, 'WhatsApp', 'btn wa-float')}</aside>
 </body>
 </html>`;
 }

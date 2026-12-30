@@ -40,15 +40,16 @@ export const adminPage = () => page('Admin', 'dash', `
   </aside>
   <div class="main">
     <header class="top">
-      <p id="admin-user">Loading…</p>
+      <h1 id="page-title">Dashboard</h1>
       <div class="top__actions">
+        <div class="who"><span id="admin-avatar" aria-hidden="true"></span><p id="admin-user">Loading…</p></div>
         <a class="btn btn--ghost" href="/" target="_blank" rel="noopener">View website</a>
         <button type="button" class="btn btn--ghost" id="logout">Log out</button>
       </div>
     </header>
     <main>
       <p id="admin-notice" role="alert"></p>
-      <h1 class="sr-only">Admin dashboard</h1>
+      <h2 class="sr-only">Section content</h2>
       <div id="admin-view"></div>
     </main>
   </div>`, '/assets/js/admin/main.js');

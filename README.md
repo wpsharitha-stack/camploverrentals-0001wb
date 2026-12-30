@@ -1,78 +1,56 @@
-# Camp Love Rentals (camploverentals.lk) — Phase 07
+# Camp Love Rentals — version 1.0.0 (Phase 08)
 
-## අලුත් දේ
-- SEO: `/sitemap.xml`, `/robots.txt`, share image, structured data, නිවැරදි canonical links
-- Security headers (HSTS, Permissions-Policy, තද CSP)
-- Accessibility නිවැරදි කිරීම්
-- Homepage categories සහ questions දැන් admin හි දත්ත වලින් එයි
+## මේ version එකේ අලුත් දේ
+- Admin dashboard: icons සහිත menu, ආදායම් chart, අද කළ යුතු වැඩ, product photos, search, bookings CSV download.
 
-## Update කිරීම
-1. Files පරණ folder එක උඩට copy කරන්න.
-2. **`public/robots.txt` delete කරන්න** (දැන් code එකෙන් හැදේ).
-3. `npm test` සහ `npm run dev`, ඉන්පසු `git add -A`, `git commit -m "Phase 07"`, `git push`.
-
-Database migration අවශ්‍ය නැහැ.
-
-## Google හි පෙන්වීම
-Admin → Settings → **Preview mode** off කළ විට පමණයි sitemap එක ලැබෙන්නේ. සැබෑ දත්ත දමා legal pages අනුමත කළ පසු off කරන්න.
-Domain එකක් ගත් පසු `wrangler.toml` හි `[vars]` යටට `SITE_URL = "https://camploverentals.lk"` එකතු කරන්න.
-
----
-
-# කලින් phase එකේ සටහන් (admin login)
-
-## අලුත් දේ
-- අපේම admin login page එක: `/admin/login` (email + password). Cloudflare Access අවශ්‍ය නැහැ.
-- අලුත් admin dashboard පෙනුම (sidebar, cards, phone එකට ගැළපේ).
-
-## Update කිරීම (පිළිවෙළ වැදගත්)
-1. Files පරණ folder එක උඩට copy කරන්න.
-2. මේවා delete කරන්න: `scripts/make-admin-config.js`, `.dev.vars.example`, `.dev.vars`, `wrangler.admin.toml`
-3. Computer එකේ test කරන්න:
+## 1. Update කිරීම
+Files පරණ folder එක උඩට copy කරන්න. `public/robots.txt` තිබේ නම් delete කරන්න.
 
 ```bash
 npm test
 npm run db:migrate
-npm run admin:password
 npm run dev
 ```
-
-`http://localhost:8787/admin` open කරන්න.
-
-4. Live site එකට යවන්න:
+`http://localhost:8787` සහ `/admin` බලන්න. හරි නම් `Ctrl + C`:
 
 ```bash
 npm run db:migrate:remote
-npm run admin:password:remote
 git add -A
-git commit -m "Own admin login and new dashboard"
+git commit -m "Version 1.0.0"
 git push
 ```
+`git push` කිරීමට පෙර `git status` බලන්න. `.dev.vars`, `.env`, `backup.sql` ලැයිස්තුවේ **තිබිය යුතු නැහැ**.
 
-Live admin: `https://<ඔබේ public site address>/admin`
+## 2. Launch කිරීමට පෙර checklist
+- [ ] Live `/admin` login වැඩ කරයි. Password එක අකුරු 12+ සහ වෙනත් තැනක භාවිත නොකළ එකකි.
+- [ ] Cloudflare සහ GitHub accounts වල two-factor authentication on.
+- [ ] Settings: WhatsApp, phone, email, pickup location, payment instructions.
+- [ ] Demo products සහ packages delete කර සැබෑ ඒවා (ඔබේම photos සමඟ) දමා තිබේ.
+- [ ] FAQ සහ destinations කියවා නිවැරදි කර තිබේ.
+- [ ] Legal pages: `src/data/content.js` හි `[Owner approval needed]` කොටස් ඔබ තීරණය කර තිබේ. "Draft template" පේළිය `src/pages/info.js` හි `legal` function එකේ ඇත.
+- [ ] Phone එකකින් booking එකක් යවා, admin හි confirm → rented → returned කර බැලුවා.
+- [ ] අවසානයේ Settings → **Preview mode off**.
 
-5. Live login එක වැඩ කරන බව බැලූ **පසුව පමණක්**, Cloudflare හි `camploverentals-admin` Worker එක සහ එහි Access application එක delete කරන්න.
-   **`camploverentals` Worker එක delete නොකරන්න.** `wrangler.toml` හි `TEAM_DOMAIN`, `POLICY_AUD` පේළි ඉවත් කළ හැකියි.
-
-## Password
-- අවම අකුරු 12. වෙනත් තැනක භාවිත නොකළ password එකක් දමන්න.
-- **අමතක වුණොත්:** `npm run admin:password:remote` නැවත run කර එකම email එකට අලුත් password එකක් දමන්න.
-- වැරදි උත්සාහ 5කට පසු account එක මිනිත්තු 15කට lock වේ. Password reset කළොත් lock එක ඉවත් වේ.
-- Login එක පැය 8කින් ඉකුත් වේ.
-
-## පොදු errors
-- `no such column: password_hash` → `db:migrate` (හෝ `db:migrate:remote`) run කර නැහැ.
-- `Too many requests` → මිනිත්තුවක් ඉවසන්න.
-
----
-
-## C. Telegram alert (අවශ්‍ය නම් පමණයි)
-1. Telegram හි **@BotFather** → `/newbot` → token එක ලැබේ.
-2. ඔබේ bot එකට "hi" යවන්න. Browser එකේ `https://api.telegram.org/bot<TOKEN>/getUpdates` open කර `"chat":{"id":` පසු අංකය ගන්න.
-3. Run කර ඇසූ විට අගය paste කරන්න:
+## 3. Backup (සතියකට වරක්වත්)
 ```bash
-npx wrangler secret put TELEGRAM_BOT_TOKEN
-npx wrangler secret put TELEGRAM_CHAT_ID
+npm run db:backup
 ```
-Token එක කිසිවෙකුට නොයවන්න, file එකකට නොලියන්න.
+`backup.sql` සෑදේ. එහි **customer දත්ත සහ password hashes** ඇත: GitHub, email හෝ chat වලට දමන්න එපා. ආරක්ෂිත තැනකට ගෙනියන්න. මීළඟ backup එක එම නමම භාවිත කරන නිසා දිනය සහිතව rename කරන්න.
+Photos (R2) මේ backup එකේ නැහැ. ඔබේ මුල් photos තබා ගන්න.
 
+## 4. Custom domain (domain එක ගත් පසු)
+1. Domain එක මිලදී ගන්න (`.lk` සඳහා domains.lk හෝ register.lk).
+2. Cloudflare dashboard → **Add a domain** → Free plan.
+3. Cloudflare දෙන nameservers දෙක domain එක ගත් තැන දමන්න. Active වීමට පැය කිහිපයක් ගත විය හැකියි.
+4. Workers & Pages → `camploverentals` → Settings → Domains & Routes → **Add → Custom domain**.
+5. `wrangler.toml` හි `[vars]` යටට: `SITE_URL = "https://camploverentals.lk"` දමා `git push`.
+6. Google Search Console හි domain එක එකතු කර `/sitemap.xml` submit කරන්න.
+
+## 5. පොදු errors
+- `no such table` / `no such column` → `npm run db:migrate` (live: `db:migrate:remote`).
+- Login බැරි → `npm run admin:password:remote`.
+- `Too many requests` → මිනිත්තුවක් ඉවසන්න.
+- Deploy වී නැති → Cloudflare → Workers & Pages → `camploverentals` → Deployments හි log එක බලන්න.
+
+## තවම නැති දේ
+Online payment, email notifications (domain අවශ්‍යයි), delivery fees, staff accounts screen.

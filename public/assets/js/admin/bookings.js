@@ -1,5 +1,14 @@
 import { view, el, api, button, card, text, form, money, say } from './ui.js';
 import { whatsappUrl } from './whatsapp.js';
+import { toCsv } from './csv.js';
+
+function download(rows) {
+  const csv = toCsv(['Reference', 'Status', 'Name', 'Phone', 'Email', 'Start', 'Return', 'Items', 'Total LKR', 'Deposit LKR'],
+    rows.map((b) => [b.reference, b.status, b.name, b.phone, b.email, b.start_date, b.end_date, b.items, b.total_cents / 100, b.deposit_cents / 100]));
+  const url = URL.createObjectURL(new Blob([`\ufeff${csv}`], { type: 'text/csv' }));
+  el('a', { href: url, download: 'bookings.csv' }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 function whatsappButton(booking, settings) {
   const href = whatsappUrl(booking, settings);
@@ -58,11 +67,11 @@ export async function bookings(change) {
   if (change) filter = change;
   const [rows, settings] = await Promise.all([api(`bookings?${new URLSearchParams(filter)}`), api('settings')]);
   view.replaceChildren(
-    el('h2', { textContent: 'Bookings' }),
     form([
       choice('status', 'Status', [['', 'All'], ...STATUSES.map((s) => [s, s])]),
       { name: 'search', label: 'Search (reference, name, phone)' },
     ], filter, 'Show', (values) => bookings(values)),
+    rows.length ? button('Download list (CSV)', () => download(rows)) : '',
     el('ul', { className: 'grid' }, ...rows.map((b) => withStatus(b, card(
       `${b.reference} · ${b.status}${b.overdue ? ' · OVERDUE' : ''}`,
       text(`${b.name} · ${b.phone}${b.email ? ` · ${b.email}` : ''}`),

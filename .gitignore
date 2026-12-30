@@ -5,3 +5,5 @@ node_modules/
 *.log
 .DS_Store
 wrangler.admin.toml
+# Backups contain customer details and password hashes. Never commit them.
+backup*.sql

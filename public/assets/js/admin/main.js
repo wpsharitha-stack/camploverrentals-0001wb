@@ -1,29 +1,17 @@
-import { view, el, api, button, card, text, form, money, say } from './ui.js';
+import { view, el, api, button, card, text, form, say } from './ui.js';
 import { bookings } from './bookings.js';
 import { records } from './records.js';
+import { overview } from './dashboard.js';
+import { icon } from './icons.js';
 
 const tabs = document.querySelector('#admin-tabs');
 const user = document.querySelector('#admin-user');
-
-async function overview() {
-  const data = await api('overview');
-  const stats = [['Total bookings', data.total], ['Pending', data.pending], ['Confirmed', data.confirmed], ['Rented out', data.rented],
-    ['Overdue returns', data.overdue], ['Rental revenue (verified)', money(data.revenue)]];
-  const stat = ([label, value]) => el('li', { className: `card stat${label === 'Overdue returns' && value > 0 ? ' stat--alert' : ''}` },
-    text(label), el('h3', { textContent: String(value) }));
-  view.replaceChildren(
-    el('h2', { textContent: 'Overview' }),
-    el('ul', { className: 'grid grid--stats' }, ...stats.map(stat)),
-    el('h2', { textContent: 'Stock today' }),
-    el('ul', { className: 'grid' }, ...data.stock.map((s) => card(s.name, text(`${s.reserved} held or out of ${s.total}`),
-      el('progress', { max: s.total || 1, value: s.reserved })))),
-  );
-}
+const title = document.querySelector('#page-title');
+const GROUPS = { Products: 'Catalogue', FAQs: 'Content', Settings: 'System', Bookings: 'Daily work' };
 
 async function customers(search = '') {
   const rows = await api(`customers?${new URLSearchParams({ search })}`);
   view.replaceChildren(
-    el('h2', { textContent: 'Customers' }),
     form([{ name: 'search', label: 'Search (name, phone, email)' }], { search }, 'Search', (v) => customers(v.search)),
     el('ul', { className: 'grid' }, ...rows.map((c) => card(c.name,
       text(`${c.phone}${c.email ? ` · ${c.email}` : ''}`),
@@ -35,7 +23,6 @@ async function customers(search = '') {
 async function messages() {
   const rows = await api('messages');
   view.replaceChildren(
-    el('h2', { textContent: 'Messages' }),
     el('ul', { className: 'grid' }, ...rows.map((m) => card(m.name,
       text([m.email, m.phone, `${m.created_at} UTC`].filter(Boolean).join(' · ')), text(m.message)))),
   );
@@ -49,10 +36,11 @@ document.querySelector('#logout').addEventListener('click', async () => {
 
 try {
   const me = await api('me');
-  user.textContent = `Signed in as ${me.email} (${me.role})`;
+  user.textContent = `${me.email} (${me.role})`;
+  document.querySelector('#admin-avatar').textContent = me.email[0].toUpperCase();
   const schema = await api('schema');
   const settings = async () => {
-    view.replaceChildren(el('h2', { textContent: 'Settings' }), form(schema.settings, await api('settings'), 'Save settings', async (data) => {
+    view.replaceChildren(form(schema.settings, await api('settings'), 'Save settings', async (data) => {
       await api('settings', { method: 'PUT', json: data });
       say('Saved. The website now uses these details.');
     }));
@@ -62,15 +50,27 @@ try {
     for (const [key, resource] of Object.entries(schema.resources)) sections.push([resource.label, () => records(key, resource)]);
     sections.push(['Settings', settings]);
   }
-  tabs.append(...sections.map(([label, show]) => {
-    const tab = button(label, async () => {
+  const badge = el('span', { className: 'badge', hidden: true });
+  const refreshBadge = async () => {
+    const { pending } = await api('overview');
+    badge.textContent = String(pending);
+    badge.setAttribute('aria-label', `${pending} pending`);
+    badge.hidden = !pending;
+  };
+  for (const [label, show] of sections) {
+    const tab = button('', async () => {
       tabs.querySelectorAll('button').forEach((b) => b.removeAttribute('aria-current'));
       tab.setAttribute('aria-current', 'page');
+      title.textContent = label;
+      view.replaceChildren(el('p', { className: 'muted', textContent: 'Loading…' }));
       await show();
+      await refreshBadge();
       tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }, 'tab');
-    return tab;
-  }));
+    tab.append(icon(label), el('span', { textContent: label }), label === 'Bookings' ? badge : '');
+    if (GROUPS[label]) tabs.append(el('p', { className: 'nav-group', textContent: GROUPS[label] }));
+    tabs.append(tab);
+  }
   tabs.querySelector('button').click();
 } catch (error) {
   user.textContent = error.message === 'Not authorised' ? 'You are not authorised to view this page.' : error.message;

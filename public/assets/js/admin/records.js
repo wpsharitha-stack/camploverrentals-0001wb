@@ -70,13 +70,11 @@ export async function records(key, resource, editId) {
     return;
   }
 
-  view.replaceChildren(
-    el('h2', { textContent: resource.label }),
-    button('+ Add new', () => records(key, resource, null), 'btn btn--primary'),
-    el('ul', { className: 'grid' }, ...rows.map((row) => card(
+  const cards = rows.map((row) => {
+    const node = card(
       row[resource.title] || `#${row.id}`,
-      row.active === 0 ? text('Hidden') : '',
-      key === 'products' ? text(`LKR ${row.daily_rate_cents / 100} / day · quantity ${row.total_qty} · ${row.images.length} photo(s)`) : '',
+      'active' in row ? el('span', { className: `pill${row.active ? ' pill--on' : ''}`, textContent: row.active ? 'Visible' : 'Hidden' }) : '',
+      key === 'products' ? text(`LKR ${(row.daily_rate_cents / 100).toLocaleString('en-US')} / day · quantity ${row.total_qty} · ${row.images.length} photo(s)`) : '',
       key === 'blocks' ? text(`${row.quantity} item(s), ${row.start_date} to ${row.end_date}`) : '',
       button('Edit', () => records(key, resource, row.id)),
       button('Delete', async () => {
@@ -84,7 +82,21 @@ export async function records(key, resource, editId) {
         const result = await api(`${key}/${row.id}`, { method: 'DELETE' });
         await list();
         say(result.hidden ? 'It is used by other records, so it was hidden instead.' : 'Deleted.');
-      }),
-    ))),
+      }, 'btn btn--danger'),
+    );
+    if (key === 'products') node.prepend(el('img', { className: 'card__photo', src: row.images[0] ? `/images/${row.images[0].r2_key}` : '/assets/images/placeholder.svg', alt: '' }));
+    return node;
+  });
+  const search = el('input', { type: 'search', placeholder: 'Search…', className: 'search' });
+  search.setAttribute('aria-label', `Search ${resource.label}`);
+  search.addEventListener('input', () => {
+    const term = search.value.trim().toLowerCase();
+    cards.forEach((node) => { node.hidden = !node.querySelector('h3').textContent.toLowerCase().includes(term); });
+  });
+
+  view.replaceChildren(
+    el('div', { className: 'toolbar' }, search, button('+ Add new', () => records(key, resource, null), 'btn btn--primary')),
+    el('ul', { className: 'grid' }, ...cards),
   );
+  if (!rows.length) say('Nothing here yet. Use "+ Add new".');
 }

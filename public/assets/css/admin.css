@@ -83,3 +83,64 @@ progress { width: 100%; height: 8px; margin-top: 0.6rem; accent-color: var(--for
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Dashboard v2 ---------- */
+[hidden] { display: none !important; }
+.icon { width: 20px; height: 20px; flex: none; }
+#admin-tabs button { display: flex; align-items: center; gap: 0.6rem; }
+.nav-group { display: none; margin: 1rem 0 0.25rem; padding: 0 0.85rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(248 247 242 / 0.6); }
+.badge { margin-left: auto; min-width: 1.4rem; padding: 0 0.35rem; border-radius: 999px; background: var(--sand); color: var(--deep); font-size: 0.75rem; font-weight: 700; text-align: center; }
+
+.top h1 { font-size: 1.25rem; }
+.top__actions { flex-wrap: wrap; align-items: center; }
+.who { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.top .who p { margin: 0; }
+#admin-avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--forest); color: var(--white); font-weight: 700; }
+
+.stat { display: flex; flex-direction: column; gap: 0.6rem; }
+.stat__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #e3f1f1; color: var(--forest); }
+.stat strong { display: block; font-size: 1.45rem; line-height: 1.3; }
+.stat small, .rows small { display: block; color: var(--muted); font-size: 0.8rem; }
+.stat--alert .stat__icon { background: #f9dedb; color: #a12c1f; }
+
+.panels { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); margin-top: 1rem; }
+.panel { min-width: 0; padding: 1.25rem; background: var(--white); border: 1px solid #e3e6df; border-radius: 12px; }
+#admin-view .panel > h2 { margin: 0 0 0.75rem; font-size: 1rem; }
+.panel > p { margin: 0; }
+.chart { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--muted); font-size: 14px; text-anchor: middle; }
+.chart .bar__value { fill: var(--text); font-weight: 700; }
+.chart__axis { stroke: #cfd4cc; }
+.bar__hit { fill: transparent; }
+.bar__fill { fill: var(--brand); }
+.bar:hover .bar__hit { fill: #f3f4f0; }
+.meters, .rows { list-style: none; margin: 0; padding: 0; }
+.meters li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.4rem 0; font-size: 0.875rem; }
+.meters li > span { text-transform: capitalize; }
+.meters progress { margin: 0; }
+.rows li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid #eef0eb; }
+.rows li > div { min-width: 0; }
+#admin-view .rows .btn { margin: 0; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.toolbar .search { flex: 1 1 12rem; width: auto; max-width: 24rem; }
+#admin-view .toolbar .btn { margin: 0; }
+.pill { display: inline-block; margin-top: 0.4rem; padding: 0.1rem 0.6rem; border-radius: 999px; background: #eceee8; color: var(--muted); font-size: 0.75rem; font-weight: 700; }
+.pill--on { background: #e3f1f1; color: var(--forest); }
+.card__photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 0.75rem; border-radius: 8px; }
+.btn--danger { background: var(--white); border-color: #e7a39e; color: #a12c1f; }
+.btn--danger:hover { background: #fdf1f0; }
+
+@media (min-width: 60rem) {
+  .nav-group { display: block; }
+  .grid--stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 75rem) {
+  .grid--stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+#admin-view .rows .btn { flex: none; white-space: nowrap; }
+.stat strong { font-size: clamp(1.1rem, 5vw, 1.45rem); }
+.meters li { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(4.5rem, auto); }
+.meters li > strong { text-align: right; }
+.chart { max-width: 36rem; margin-inline: auto; }
