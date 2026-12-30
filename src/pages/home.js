@@ -3,6 +3,7 @@ import { whatsappLink, esc } from '../layout.js';
 import { SITE } from '../data/site.js';
 import { listTestimonials, listCategories, listFaqs } from '../services/catalog.js';
 import { jsonLd, businessData } from '../seo.js';
+import { SLIDES } from '../data/slides.js';
 import { productCard } from './equipment.js';
 
 async function reviews(db) {
@@ -12,20 +13,41 @@ async function reviews(db) {
     : '<p>Reviews from our renters will appear here after their trips.</p>';
 }
 
+// Only the first picture loads at once; the others load as they are reached.
+function slider() {
+  const slides = SLIDES.map((alt, i) => {
+    const file = `/assets/images/hero/${String(i + 1).padStart(2, '0')}`;
+    return `<li><img src="${file}-800.webp" srcset="${file}-800.webp 800w, ${file}-1600.webp 1600w" sizes="(min-width: 64rem) 60vw, 100vw"
+      width="1600" height="900" alt="${esc(alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></li>`;
+  }).join('');
+  return `<div class="slider" data-slider role="group" aria-roledescription="carousel" aria-label="Rental equipment photos">
+    <ul class="slider__track" tabindex="0">${slides}</ul>
+    <div class="slider__controls">
+      <button type="button" data-prev aria-label="Previous photo">‹</button>
+      <button type="button" data-play aria-label="Pause slideshow">❚❚</button>
+      <button type="button" data-next aria-label="Next photo">›</button>
+      <span class="slider__count">1 / ${SLIDES.length}</span>
+    </div>
+  </div>
+  <script type="module" src="/assets/js/slider.js"></script>`;
+}
+
 export const home = async (_slug, env, origin) => ({
   data: jsonLd(businessData(origin)),
   title: 'Camping Equipment Rental Sri Lanka',
   description: 'Rent tents, sleeping bags, camping chairs, cooking gear and more in Sri Lanka.',
   body: `
     <section class="hero">
-      <img class="hero__img" src="/assets/images/hero.svg" width="1600" height="900" alt="" fetchpriority="high">
-      <div class="container">
+      <div class="container hero__grid">
+        <div class="hero__text">
         <h1>${SITE.heroTitle ? esc(SITE.heroTitle) : 'Explore More.<br>Carry Less.'}</h1>
         <p class="lead">${esc(SITE.heroText || 'Rent tents, sleeping bags and outdoor gear for your next Sri Lankan adventure, without buying and storing it all.')}</p>
         <p class="hero__actions">
           <a class="btn btn--primary" href="/equipment">Explore Equipment</a>
           <a class="btn btn--ghost" href="/destinations">Plan Your Adventure</a>
         </p>
+        </div>
+        ${slider()}
       </div>
     </section>
 

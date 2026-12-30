@@ -38,9 +38,25 @@ html:not(.js) .nav { display: block; position: static; }
 html:not(.js) .header__row { flex-wrap: wrap; }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; isolation: isolate; min-height: 78svh; display: flex; align-items: center; color: var(--off-white); background: var(--deep); }
-.hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 68% bottom; z-index: -2; }
-.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(14 59 58 / 0.85), rgb(14 59 58 / 0) 80%); }
+.hero { color: var(--off-white); background: linear-gradient(150deg, var(--deep), var(--forest)); padding-bottom: var(--space-4); }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+/* Photos come first on a phone, beside the words on a wide screen. Nothing covers them, so the logo stays visible. */
+.slider { order: -1; min-width: 0; margin-inline: calc(var(--space-2) * -1); }
+.slider__track { display: flex; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; aspect-ratio: 16 / 9; }
+.slider__track li { flex: 0 0 100%; scroll-snap-align: start; }
+.slider__track img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.slider__controls { display: none; align-items: center; justify-content: center; gap: var(--space-1); margin-top: var(--space-1); }
+.slider.is-ready .slider__controls { display: flex; }
+.slider__controls button { width: 44px; height: 44px; border: 1px solid rgb(248 247 242 / 0.5); border-radius: 50%; background: none; color: var(--off-white); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.slider__controls button:hover { background: rgb(248 247 242 / 0.15); }
+.slider__count { min-width: 4.5rem; text-align: right; font-size: 0.875rem; }
+.slider :focus-visible { outline-color: var(--sand); }
+@media (min-width: 64rem) {
+  .hero { padding-block: var(--space-6); }
+  .hero__grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; }
+  .slider { order: 0; margin-inline: 0; }
+  .slider__track { border-radius: var(--radius); }
+}
 .hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 /* ---------- Grids and cards ---------- */
@@ -78,7 +94,7 @@ details[open] summary::after { content: "−"; }
 /* ---------- Phase 02: inner pages ---------- */
 .notice { margin: 0; padding: var(--space-1) var(--space-2); background: var(--orange); color: var(--on-orange); text-align: center; font-weight: 700; font-size: 0.9rem; }
 .section h1 { font-size: clamp(2rem, 7vw, 3rem); overflow-wrap: anywhere; }
-.hero h1 { font-size: clamp(2.25rem, 9vw, 4.5rem); }
+.hero h1 { font-size: clamp(2.25rem, 7vw, 3.75rem); }
 .card h2 { font-size: 1.25rem; }
 .card ul { padding-left: 1.2rem; }
 .section--dark .card a, .card a { color: var(--forest); }
