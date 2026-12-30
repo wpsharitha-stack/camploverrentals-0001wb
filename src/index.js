@@ -6,6 +6,7 @@ import { api } from './routes/api.js';
 import { adminPage, loginPage } from './pages/admin.js';
 import { book } from './pages/book.js';
 import { releaseExpiredHolds } from './services/booking.js';
+import { purgeDocuments } from './services/documents.js';
 import { serveImage } from './admin/images.js';
 import { loadSettings } from './services/settings.js';
 import { home } from './pages/home.js';
@@ -60,6 +61,7 @@ export default {
   // Runs on the cron schedule in wrangler.toml.
   async scheduled(_event, env) {
     await releaseExpiredHolds(env.DB);
+    await purgeDocuments(env);
   },
 
   async fetch(request, env) {

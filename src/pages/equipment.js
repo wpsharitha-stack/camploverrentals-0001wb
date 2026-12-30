@@ -10,10 +10,13 @@ const photo = (image, name, extra = '') => image
   : `<img src="${IMG}" width="800" height="600" alt="${esc(name)} (photo coming soon)" ${extra}>`;
 
 export const productCard = (p) => `<li class="card card--product">
-  ${photo(p.images[0], p.name, 'loading="lazy"')}
-  <h3><a href="/product/${p.slug}">${esc(p.name)}</a></h3>
-  <p>${esc(p.summary)}</p>
-  <p class="price">${lkr(p.daily)} / day</p>
+  <div class="card__media">${photo(p.images[0], p.name, 'loading="lazy"')}<span class="card__badge">${esc(p.categoryName)}</span></div>
+  <div class="card__body">
+    <h3><a class="card__link" href="/product/${p.slug}">${esc(p.name)}</a></h3>
+    <p>${esc(p.summary)}</p>
+    <p class="price">${lkr(p.daily)} <small>/ day</small></p>
+    <span class="card__cta" aria-hidden="true">View details →</span>
+  </div>
 </li>`;
 
 export async function catalog(slug, env) {
@@ -29,9 +32,9 @@ export async function catalog(slug, env) {
     body: `<section class="section"><div class="container">
       ${breadcrumbs(category ? [['/equipment', 'Equipment'], [`/equipment/${slug}`, category.name]] : [['/equipment', 'Equipment']])}
       <h1>${name}</h1>
-      <ul class="chips">${chip('/equipment', 'All', !category)}${categories.map((c) => chip(`/equipment/${c.slug}`, esc(c.name), c.slug === slug)).join('')}</ul>
+      <ul class="chips chips--scroll">${chip('/equipment', 'All', !category)}${categories.map((c) => chip(`/equipment/${c.slug}`, esc(c.name), c.slug === slug)).join('')}</ul>
       <h2 class="sr-only">Equipment list</h2>
-      ${list.length ? `<ul class="grid">${list.map(productCard).join('')}</ul>` : '<p>No equipment is listed in this category yet. <a href="/contact">Ask us about it</a>.</p>'}
+      ${list.length ? `<ul class="grid grid--products">${list.map(productCard).join('')}</ul>` : '<p>No equipment is listed in this category yet. <a href="/contact">Ask us about it</a>.</p>'}
     </div></section>`,
   };
 }
@@ -76,7 +79,7 @@ export async function product(slug, env, origin) {
       <h2>Customer reviews</h2>
       <p>No reviews yet.</p>
       <h2>Related equipment</h2>
-      <ul class="grid">${related.map(productCard).join('')}</ul>
+      <ul class="grid grid--products">${related.map(productCard).join('')}</ul>
     </div></section>`,
   };
 }

@@ -1,5 +1,6 @@
 /* Design system: change a colour or size here and the whole site follows. */
 :root {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* Brand colours: main #2c908e, secondary #f36d06, third #e9dfc9.
      --brand-strong and --forest are deeper shades of the main colour so that text stays readable. */
   --brand: #2c908e;

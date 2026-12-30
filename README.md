@@ -1,3 +1,35 @@
+# Camp Love Rentals — version 1.2.0
+
+## අලුත් දේ
+Mobile menu icon, mobile වල products තීරු 2, swipe කරන categories, slider dots, category icons,
+fixed-height FAQ, අලුත් footer, ID document upload, +/- quantity buttons, WhatsApp button/card,
+admin version badge, අලුත් product/package cards.
+
+## Update කිරීම
+```
+npm test
+npm run db:migrate
+npm run dev
+```
+හරි නම්:
+```
+npm run db:migrate:remote
+git add -A
+git commit -m "Version 1.2.0"
+git push
+```
+`db:migrate:remote` run කිරීම අනිවාර්යයි (migration 0004).
+
+## Version වෙනස් කිරීම
+`src/version.js` සහ `package.json` හි `version` දෙකම වෙනස් කරන්න. `npm test` මගින් ගැළපීම පරීක්ෂා කරයි.
+
+## ID documents
+- R2 bucket `camploverentals-images` හි `id/` folder එකේ. Public URL නැහැ; admin login වූ අයට පමණක් download.
+- Booking එක returned/cancelled වී දින 30කට පසු cron එකෙන් delete වේ (`KEEP_DAYS`, `src/services/documents.js`).
+- `npm run db:backup` හි files ඇතුළත් නොවේ.
+
+---
+
 # Camp Love Rentals — version 1.0.0 (Phase 08)
 
 ## මේ version එකේ අලුත් දේ

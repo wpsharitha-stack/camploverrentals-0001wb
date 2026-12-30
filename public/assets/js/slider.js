@@ -3,46 +3,46 @@ const root = document.querySelector('[data-slider]');
 
 if (root) {
   const track = root.querySelector('.slider__track');
-  const count = track.children.length;
-  const counter = root.querySelector('.slider__count');
-  const playButton = root.querySelector('[data-play]');
+  const strip = root.querySelector('.slider__dots');
+  const dots = [...strip.children];
+  const count = dots.length;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let playing = !still.matches;
   let held = false;
   let visible = true;
+  let chosen = false;
+  let shown = 0;
 
   const current = () => Math.round(track.scrollLeft / track.clientWidth);
-  // Jumping from one end to the other is instant, so the photos in between are not all downloaded.
+  // Jumping further than one photo is instant, so the photos in between are not all downloaded.
   const go = (index) => {
     const next = (index + count) % count;
     const smooth = !still.matches && Math.abs(next - current()) === 1;
     track.scrollTo({ left: next * track.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
   };
-  let timer;
-  // Every press restarts the five seconds, so a photo never changes right after you chose it.
-  const restart = () => {
-    clearInterval(timer);
-    timer = setInterval(() => { if (playing && !held && visible && !document.hidden) go(current() + 1); }, 5000);
-  };
-  const label = () => {
-    playButton.textContent = playing ? '❚❚' : '▶';
-    playButton.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+  // Only a few dots fit, so the row slides to keep the active one in the middle.
+  const mark = () => {
+    const index = current();
+    if (index === shown && dots[index].hasAttribute('aria-current')) return;
+    dots[shown].removeAttribute('aria-current');
+    dots[index].setAttribute('aria-current', 'true');
+    shown = index;
+    const dot = dots[index];
+    strip.scrollTo({ left: dot.offsetLeft - (strip.clientWidth - dot.offsetWidth) / 2, behavior: still.matches ? 'instant' : 'smooth' });
   };
 
-  root.querySelector('[data-prev]').addEventListener('click', () => { go(current() - 1); restart(); });
-  root.querySelector('[data-next]').addEventListener('click', () => { go(current() + 1); restart(); });
-  playButton.addEventListener('click', () => { playing = !playing; label(); restart(); });
-  track.addEventListener('scroll', () => { counter.textContent = `${current() + 1} / ${count}`; }, { passive: true });
+  track.addEventListener('scroll', mark, { passive: true });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => { chosen = true; go(i); }));
 
-  // Wait while someone is looking closely: mouse over, keyboard focus or a finger on it.
-  // The play button itself does not hold the slideshow, so pressing Play starts it.
-  for (const type of ['mouseenter', 'touchstart']) track.addEventListener(type, () => { held = true; }, { passive: true });
-  for (const type of ['mouseleave', 'touchend', 'touchcancel']) track.addEventListener(type, () => { held = false; }, { passive: true });
-  track.addEventListener('focusin', () => { held = true; });
-  track.addEventListener('focusout', () => { held = false; });
+  // There is no pause button, so automatic movement stops for good once the visitor takes over,
+  // and waits while the mouse is over the photos or the keyboard is inside the slider.
+  root.addEventListener('mouseenter', () => { held = true; });
+  root.addEventListener('mouseleave', () => { held = false; });
+  root.addEventListener('focusin', () => { chosen = true; });
+  for (const type of ['touchstart', 'wheel']) track.addEventListener(type, () => { chosen = true; }, { passive: true });
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(root);
 
-  restart();
+  if (!still.matches) {
+    setInterval(() => { if (!chosen && !held && visible && !document.hidden) go(current() + 1); }, 5000);
+  }
   root.classList.add('is-ready');
-  label();
 }

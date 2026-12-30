@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../version.js';
 // Admin screens have their own layout, without the public header and footer.
 const page = (title, bodyClass, body, script) => `<!doctype html>
 <html lang="en">
@@ -35,7 +36,7 @@ export const loginPage = () => page('Admin login', 'login', `
 
 export const adminPage = () => page('Admin', 'dash', `
   <aside class="side">
-    ${brand}
+    <div class="side__head">${brand}<span class="version" title="Dashboard version">v${APP_VERSION}</span></div>
     <nav id="admin-tabs" aria-label="Admin sections"></nav>
   </aside>
   <div class="main">

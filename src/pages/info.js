@@ -2,6 +2,8 @@ import { LEGAL } from '../data/content.js';
 import { listCategories, listPackages, listDestinations, getDestination, listFaqs } from '../services/catalog.js';
 import { SITE } from '../data/site.js';
 import { jsonLd, faqData } from '../seo.js';
+import { CHAT } from '../icons.js';
+import { faqPanel } from '../faq.js';
 import { esc, lkr, breadcrumbs, whatsappLink } from '../layout.js';
 
 const page = (crumbs, title, description, inner) => ({
@@ -15,12 +17,15 @@ export async function packages(_slug, env) {
     const { lines } = pack;
     const full = lines.reduce((sum, l) => sum + l.product.daily * l.qty, 0);
     const price = Math.round(full * (100 - pack.discount) / 100);
-    return `<li class="card"><span class="tag">${pack.discount}% package saving</span><h2>${esc(pack.name)}</h2><p>${esc(pack.summary)}</p>
-      <ul>${lines.map((l) => `<li>${l.qty} × <a href="/product/${l.product.slug}">${esc(l.product.name)}</a></li>`).join('')}</ul>
-      <p class="price">${lkr(price)} / day <s>${lkr(full)}</s></p>
-      <a class="btn btn--primary" href="/book?package=${esc(pack.slug)}">Book this package</a></li>`;
+    return `<li class="card card--package">
+      <div class="card__head"><span class="tag">${pack.discount}% package saving</span><h2>${esc(pack.name)}</h2><p>${esc(pack.summary)}</p></div>
+      <div class="card__body">
+        <ul class="ticks">${lines.map((l) => `<li>${l.qty} × <a href="/product/${l.product.slug}">${esc(l.product.name)}</a></li>`).join('')}</ul>
+        <p class="price">${lkr(price)} <small>/ day</small> <s>${lkr(full)}</s></p>
+        <a class="btn btn--primary" href="/book?package=${esc(pack.slug)}">Book this package</a>
+      </div></li>`;
   }).join('');
-  return page([['/packages', 'Packages']], 'Rental Packages', 'Camping equipment packages for solo travellers, couples, families and hikers.', `<ul class="grid">${cards}</ul>`);
+  return page([['/packages', 'Packages']], 'Rental Packages', 'Camping equipment packages for solo travellers, couples, families and hikers.', `<ul class="grid grid--packages">${cards}</ul>`);
 }
 
 const NOTE = '<p>We rent equipment only. We do not provide tours, transport, guides or accommodation. Camping is restricted in many parks and forest reserves, so check the rules and permits with the relevant authority before you go.</p>';
@@ -51,9 +56,9 @@ export function contact() {
     SITE.address && `<dt>Location</dt><dd>${esc(SITE.address)}</dd>`,
     SITE.mapUrl && `<dt>Map</dt><dd><a href="${esc(SITE.mapUrl)}" target="_blank" rel="noopener">Open in Google Maps</a></dd>`,
   ].filter(Boolean).join('');
-  const wa = whatsappLink('Hi, I have a question about renting.');
+  const wa = whatsappLink(`Hi ${SITE.name}, I would like to ask about renting equipment. My dates are: `, 'Start a WhatsApp chat', 'btn btn--whatsapp', CHAT);
   return page([['/contact', 'Contact']], 'Contact Us', `Contact ${SITE.name}.`,
-    `${rows ? `<dl class="facts">${rows}</dl>` : ''}${wa ? `<p>${wa}</p>` : ''}
+    `${rows ? `<dl class="facts">${rows}</dl>` : ''}${wa ? `<div class="card wa-card"><h2>Chat on WhatsApp</h2><p>The message is filled in for you. Add your dates and press send.</p>${wa}</div>` : ''}
     <h2>Send us a message</h2>
     <form class="form" id="contact-form">
       <label>Name<input name="name" required maxlength="80" autocomplete="name"></label>
@@ -74,7 +79,7 @@ export async function faq(_slug, env) {
   const list = await listFaqs(env.DB);
   return {
     ...page([['/faq', 'FAQ']], 'Frequently Asked Questions', 'Rental periods, deposits, returns, damage, cancellations, delivery and payment.',
-      list.map((f) => `<details><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`).join('')),
+      faqPanel(list)),
     data: jsonLd(faqData(list)),
   };
 }

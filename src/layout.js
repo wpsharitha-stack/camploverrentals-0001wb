@@ -1,13 +1,14 @@
 import { SITE } from './data/site.js';
 import { LEGAL } from './data/content.js';
+import { MENU, CLOSE, CHAT } from './icons.js';
 
 export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const lkr = (n) => `LKR ${n.toLocaleString('en-US')}`;
 
-export function whatsappLink(message, label = 'Ask on WhatsApp', className = 'btn btn--primary') {
+export function whatsappLink(message, label = 'Ask on WhatsApp', className = 'btn btn--primary', icon = '') {
   if (!/^\d{10,15}$/.test(SITE.whatsapp)) return '';
   const href = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`;
-  return `<a class="${className}" href="${href}" target="_blank" rel="noopener">${esc(label)}</a>`;
+  return `<a class="${className}" href="${href}" target="_blank" rel="noopener noreferrer"${label ? '' : ' aria-label="Chat with us on WhatsApp"'}>${icon}${esc(label)}</a>`;
 }
 
 const NAV = [['/equipment', 'Equipment'], ['/packages', 'Packages'], ['/book', 'Book'], ['/destinations', 'Destinations'], ['/about', 'About'], ['/faq', 'FAQ'], ['/contact', 'Contact']];
@@ -16,6 +17,38 @@ export function breadcrumbs(items) {
   const all = [['/', 'Home'], ...items];
   return `<nav class="crumbs" aria-label="Breadcrumb"><ol>${all.map(([href, label], i) =>
     i === all.length - 1 ? `<li aria-current="page">${esc(label)}</li>` : `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ol></nav>`;
+}
+
+const links = (list) => `<ul>${list.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ul>`;
+
+function footer() {
+  const contact = [
+    SITE.phone && `<li><a href="tel:${esc(SITE.phone)}">${esc(SITE.phone)}</a></li>`,
+    SITE.email && `<li><a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></li>`,
+    SITE.address && `<li>${esc(SITE.address)}</li>`,
+    '<li><a href="/contact">Send us a message</a></li>',
+  ].filter(Boolean).join('');
+  return `<footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__about">
+        <p class="footer__brand"><img src="/assets/icons/logo.svg" width="40" height="40" alt="">${esc(SITE.name)}</p>
+        <p>Camping and outdoor equipment rental, Sri Lanka.</p>
+      </div>
+      <nav aria-label="Footer"><h2>Explore</h2>${links(NAV)}</nav>
+      <nav aria-label="Policies"><h2>Policies</h2>${links(Object.entries(LEGAL).map(([slug, [name]]) => [`/legal/${slug}`, name]))}</nav>
+      <div><h2>Contact</h2><ul>${contact}</ul></div>
+    </div>
+    <div class="container footer__bottom">
+      <p>&copy; ${new Date().getFullYear()} camploverentals.lk</p>
+      <p><a href="https://facebook.com/dbirdb" target="_blank" rel="noopener noreferrer">Developed by DBIRDB Busines Solutions</a></p>
+    </div>
+  </footer>`;
+}
+
+// Hidden until a WhatsApp number is saved in Admin > Settings.
+function floatingWhatsApp() {
+  const link = whatsappLink(`Hi ${SITE.name}, I would like to ask about renting equipment.`, '', 'wa-float', CHAT);
+  return link ? `<aside aria-label="WhatsApp">${link}</aside>` : '';
 }
 
 export function layout({ path, title, description, body, origin, image = '/assets/images/og.jpg', data = '', noindex = false }) {
@@ -48,21 +81,15 @@ export function layout({ path, title, description, body, origin, image = '/asset
   <header class="header">
     <div class="container header__row">
       <a class="brand" href="/"><img src="/assets/icons/logo.svg" width="36" height="36" alt="">${SITE.name}</a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">${MENU}${CLOSE}</button>
       <nav class="nav" id="nav" aria-label="Main"><ul>${NAV.map(([href, label]) =>
         `<li><a href="${href}"${path.startsWith(href) ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul></nav>
     </div>
   </header>
   ${SITE.preview ? '<aside class="notice" aria-label="Preview notice">Preview site: equipment, prices and quantities are demo data.</aside>' : ''}
   <main id="main">${body}</main>
-  <footer class="footer">
-    <div class="container">
-      <p><strong>${SITE.name}</strong><br>Camping and outdoor equipment rental, Sri Lanka.</p>
-      <ul class="footer__links">${Object.entries(LEGAL).map(([slug, [name]]) => `<li><a href="/legal/${slug}">${name}</a></li>`).join('')}</ul>
-      <p>&copy; ${new Date().getFullYear()} camploverentals.lk</p>
-    </div>
-  </footer>
-  <aside aria-label="WhatsApp">${whatsappLink(`Hi ${SITE.name}, I would like to ask about renting equipment.`, 'WhatsApp', 'btn wa-float')}</aside>
+  ${footer()}
+  ${floatingWhatsApp()}
 </body>
 </html>`;
 }

@@ -6,6 +6,7 @@ import { getQuote, createBooking, BookingError } from '../services/booking.js';
 import { validateSelection, validateCustomer } from '../validation/booking.js';
 import { notifyOwner } from '../services/notify.js';
 import { validateContact } from '../validation/contact.js';
+import { issueUploadToken, saveDocument } from '../services/documents.js';
 
 const reply = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const MAX_BODY = 10_000;
@@ -46,7 +47,19 @@ async function newBooking(request, env) {
   const booking = await createBooking(env.DB, selection.data, customer.data);
   await notifyOwner(env, `New booking request ${booking.reference}\n${selection.data.start} to ${selection.data.end}\nOpen the admin page to reply.`);
   const { paymentInstructions = '' } = await loadSettings(env.DB);
-  return reply({ ...booking, paymentInstructions }, 201);
+  const uploadToken = input.idUpload === true ? await issueUploadToken(env, booking.reference) : null;
+  return reply({ ...booking, paymentInstructions, ...(uploadToken && { uploadToken }) }, 201);
+}
+
+// The raw file is the request body. Only the person who just made the booking has the token.
+async function uploadDocument(request, env, reference) {
+  if (!sameOrigin(request)) return reply({ error: 'Forbidden' }, 403);
+  if (env.FORM_LIMIT) {
+    const { success } = await env.FORM_LIMIT.limit({ key: `upload:${request.headers.get('CF-Connecting-IP') ?? 'local'}` });
+    if (!success) return reply({ error: 'Too many requests. Try again in a minute.' }, 429);
+  }
+  await saveDocument(request, env, reference);
+  return reply({ ok: true }, 201);
 }
 
 async function signIn(request, env) {
@@ -108,6 +121,9 @@ async function route(request, env) {
   if (method === 'POST' && pathname === '/api/auth/logout') return signOut(request, env);
   if (method === 'POST' && pathname === '/api/quote') return priceQuote(request, env);
   if (method === 'POST' && pathname === '/api/bookings') return newBooking(request, env);
+
+  const upload = method === 'POST' && pathname.match(/^\/api\/bookings\/(CL-[A-Z0-9]{8})\/id-document$/);
+  if (upload) return uploadDocument(request, env, upload[1]);
 
   if (method === 'POST' && pathname === '/api/contact') return createMessage(request, env);
   if (method === 'GET') {

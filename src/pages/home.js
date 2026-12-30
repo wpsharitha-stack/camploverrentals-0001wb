@@ -4,6 +4,8 @@ import { SITE } from '../data/site.js';
 import { listTestimonials, listCategories, listFaqs } from '../services/catalog.js';
 import { jsonLd, businessData } from '../seo.js';
 import { SLIDES } from '../data/slides.js';
+import { categoryIcon } from '../icons.js';
+import { faqPanel } from '../faq.js';
 import { productCard } from './equipment.js';
 
 async function reviews(db) {
@@ -22,12 +24,7 @@ function slider() {
   }).join('');
   return `<div class="slider" data-slider role="group" aria-roledescription="carousel" aria-label="Rental equipment photos">
     <ul class="slider__track" tabindex="0">${slides}</ul>
-    <div class="slider__controls">
-      <button type="button" data-prev aria-label="Previous photo">‹</button>
-      <button type="button" data-play aria-label="Pause slideshow">❚❚</button>
-      <button type="button" data-next aria-label="Next photo">›</button>
-      <span class="slider__count">1 / ${SLIDES.length}</span>
-    </div>
+    <div class="slider__dots">${SLIDES.map((_, i) => `<button type="button" data-slide="${i}" aria-label="Show photo ${i + 1} of ${SLIDES.length}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div>
   </div>
   <script type="module" src="/assets/js/slider.js"></script>`;
 }
@@ -55,14 +52,14 @@ export const home = async (_slug, env, origin) => ({
       <div class="container">
         <h2>Equipment categories</h2>
         <p class="lead">Choose a category to see the equipment.</p>
-        <ul class="grid grid--compact">${(await listCategories(env.DB)).map((c) => `<li class="card"><a href="/equipment/${c.slug}">${esc(c.name)}</a></li>`).join('')}</ul>
+        <ul class="grid grid--compact grid--categories">${(await listCategories(env.DB)).map((c) => `<li class="card"><a href="/equipment/${c.slug}">${categoryIcon(c.slug)}<span>${esc(c.name)}</span></a></li>`).join('')}</ul>
       </div>
     </section>
 
     <section class="section section--sand">
       <div class="container">
         <h2>Popular rental equipment</h2>
-        <ul class="grid">${(await listProducts(env.DB)).slice(0, 3).map(productCard).join('')}</ul>
+        <ul class="grid grid--products">${(await listProducts(env.DB)).slice(0, 4).map(productCard).join('')}</ul>
       </div>
     </section>
 
@@ -111,7 +108,7 @@ export const home = async (_slug, env, origin) => ({
     <section class="section" id="faq">
       <div class="container">
         <h2>Questions</h2>
-        ${(await listFaqs(env.DB)).slice(0, 4).map((f) => `<details><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`).join('')}
+        ${faqPanel((await listFaqs(env.DB)).slice(0, 4), ' faq--short')}
         <p><a class="btn btn--primary" href="/faq">All questions</a></p>
         <p>${whatsappLink('Hi, I have a question about renting.')}</p>
       </div>

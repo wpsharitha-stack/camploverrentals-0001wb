@@ -3,6 +3,7 @@ import { RESOURCES, SETTINGS } from '../admin/resources.js';
 import { validateRecord } from '../admin/validate.js';
 import { listRecords, saveRecord, removeRecord } from '../admin/records.js';
 import { addImage, removeImage } from '../admin/images.js';
+import { sendDocument, removeDocument } from '../services/documents.js';
 import { overview, bookingDetail, addPayment, setPaymentStatus, addReport, listCustomers } from '../admin/operations.js';
 import { readSettings, saveSettings } from '../services/settings.js';
 import { changeStatus, listBookings, BookingError, NEXT_STATUS } from '../services/booking.js';
@@ -39,11 +40,16 @@ export async function adminApi(request, env, user) {
     if (name === 'settings') return reply(await readSettings(db));
     if (name === 'customers') return reply(await listCustomers(db, query('search')));
     if (name === 'messages') return reply((await db.prepare('SELECT id, name, email, phone, message, created_at FROM contact_messages ORDER BY id DESC LIMIT 50').all()).results);
+    if (name === 'bookings' && number && action === 'document') return sendDocument(env, number);
     if (name === 'bookings' && number) return reply(await bookingDetail(db, number));
     if (name === 'bookings') return reply(await listBookings(db, { status: query('status') in NEXT_STATUS ? query('status') : '', search: query('search') }));
     if (Object.hasOwn(RESOURCES, name) && !id) return reply(await listRecords(db, name));
   }
 
+  if (name === 'bookings' && number && action === 'document' && method === 'DELETE') {
+    await removeDocument(env, number);
+    return reply({ ok: true });
+  }
   if (name === 'bookings' && number && method === 'POST') {
     const input = await body(request);
     if (action === 'status') await changeStatus(db, number, String(input.status), { userEmail: user.email });

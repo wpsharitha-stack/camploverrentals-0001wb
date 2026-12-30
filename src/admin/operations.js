@@ -32,6 +32,7 @@ export async function overview(db) {
 
 export async function bookingDetail(db, id) {
   return {
+    document: (await all(db, 'SELECT content_type, size_bytes, created_at FROM booking_documents WHERE booking_id = ?1', id))[0] ?? null,
     payments: await all(db, 'SELECT id, amount_cents, type, method, reference, status, paid_at FROM payments WHERE booking_id = ?1 ORDER BY id', id),
     returns: await all(db, 'SELECT returned_at, late_fee_cents, notes FROM rental_returns WHERE booking_id = ?1 ORDER BY id', id),
     damages: await all(db, 'SELECT kind, description, charge_cents FROM damage_reports WHERE booking_id = ?1 ORDER BY id', id),

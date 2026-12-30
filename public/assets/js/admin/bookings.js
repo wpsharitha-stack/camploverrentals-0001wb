@@ -35,6 +35,16 @@ async function detail(booking) {
     el('h2', { textContent: booking.reference }),
     text(`${booking.name} · ${booking.phone} · ${booking.items}`),
     text(`Total ${money(booking.total_cents)} · Received ${money(paid)}`),
+    el('h3', { textContent: 'ID document' }),
+    ...(data.document ? [
+      text(`${data.document.content_type.split('/')[1].toUpperCase()} · ${Math.max(1, Math.round(data.document.size_bytes / 1024))} KB · received ${data.document.created_at} UTC`),
+      el('a', { href: `/api/admin/bookings/${booking.id}/document`, className: 'btn btn--ghost', textContent: 'Download ID' }),
+      button('Delete ID', async () => {
+        if (!confirm(`Delete the ID document of ${booking.reference}? This cannot be undone.`)) return;
+        await api(`bookings/${booking.id}/document`, { method: 'DELETE' });
+        await reload();
+      }),
+    ] : [text('No ID document. Check it at pickup.')]),
     el('h3', { textContent: 'Payments' }),
     el('ul', { className: 'grid' }, ...data.payments.map((p) => card(`${money(p.amount_cents)} · ${p.type}`,
       text(`${p.method} · ${p.status} · ${p.paid_at} ${p.reference ?? ''}`),
