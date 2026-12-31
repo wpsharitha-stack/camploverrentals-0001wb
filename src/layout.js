@@ -1,5 +1,5 @@
 import { SITE } from './data/site.js';
-import { LEGAL } from './data/content.js';
+import { LEGAL, ABOUT, BRAND } from './data/content.js';
 import { socialLinks } from './social.js';
 import { MENU, CLOSE, CHAT } from './icons.js';
 
@@ -25,23 +25,23 @@ const links = (list) => `<ul>${list.map(([href, label]) => `<li><a href="${href}
 function footer() {
   const contact = [
     SITE.phone && `<li><a href="tel:${esc(SITE.phone)}">${esc(SITE.phone)}</a></li>`,
-    SITE.email && `<li><a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></li>`,
+    SITE.email && `<li><a class="email" href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></li>`,
     SITE.address && `<li>${esc(SITE.address)}</li>`,
     '<li><a href="/contact">Send us a message</a></li>',
   ].filter(Boolean).join('');
   return `<footer class="footer">
     <div class="container footer__grid">
       <div class="footer__about">
-        <p class="footer__brand"><img src="/assets/icons/logo.svg" width="40" height="40" alt="">${esc(SITE.name)}</p>
-        <p>Camping and outdoor equipment rental, Sri Lanka.</p>
+        <p class="footer__brand"><img src="/assets/icons/logo-light-text.webp" width="250" height="56" alt="${esc(SITE.name)}"></p>
+        <p>${esc(ABOUT)}</p>
         ${socialLinks()}
       </div>
       <nav aria-label="Footer"><h2>Explore</h2>${links(NAV)}</nav>
-      <nav aria-label="Policies"><h2>Policies</h2>${links(Object.entries(LEGAL).map(([slug, [name]]) => [`/legal/${slug}`, name]))}</nav>
-      <div><h2>Contact</h2><ul>${contact}</ul></div>
+      <nav aria-label="Policies"><h2>Policies</h2>${links(Object.entries(LEGAL).map(([slug, { title }]) => [`/legal/${slug}`, title]))}</nav>
+      <div class="footer__contact"><h2>Contact</h2><ul>${contact}</ul></div>
     </div>
     <div class="container footer__bottom">
-      <p>&copy; ${new Date().getFullYear()} camploverentals.lk</p>
+      <p>&copy; ${new Date().getFullYear()} ${BRAND}</p>
       <p><a href="https://facebook.com/dbirdb" target="_blank" rel="noopener noreferrer">Developed by DBIRDB Busines Solutions</a></p>
     </div>
   </footer>`;
@@ -72,7 +72,9 @@ export function layout({ path, title, description, body, origin, image = '/asset
   <meta name="twitter:card" content="summary_large_image">
   ${SITE.preview ? '' : data}
   <meta name="theme-color" content="#247977">
-  <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/tokens.css">
   <link rel="stylesheet" href="/assets/css/styles.css">
   <script src="/assets/js/nojs.js"></script>
@@ -82,7 +84,7 @@ export function layout({ path, title, description, body, origin, image = '/asset
   <a class="skip" href="#main">Skip to content</a>
   <header class="header">
     <div class="container header__row">
-      <a class="brand" href="/"><img src="/assets/icons/logo.svg" width="36" height="36" alt="">${SITE.name}</a>
+      <a class="brand" href="/"><img src="/assets/icons/logo-light-text.webp" width="196" height="44" alt="${esc(SITE.name)}"></a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">${MENU}${CLOSE}</button>
       <nav class="nav" id="nav" aria-label="Main"><ul>${NAV.map(([href, label]) =>
         `<li><a href="${href}"${path.startsWith(href) ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul></nav>

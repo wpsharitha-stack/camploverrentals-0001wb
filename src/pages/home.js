@@ -77,7 +77,7 @@ export const home = async (_slug, env, origin) => ({
 
     <section class="section section--dark">
       <div class="container">
-        <h2>Why choose Camp Love?</h2>
+        <h2>Why choose us?</h2>
         <ul class="grid">
           <li class="card"><h3>No big purchases</h3><p>Pay only for the days you need the gear.</p></li>
           <li class="card"><h3>Travel light</h3><p>Useful for visitors who cannot fly with camping gear.</p></li>

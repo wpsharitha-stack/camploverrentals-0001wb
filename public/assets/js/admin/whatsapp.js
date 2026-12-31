@@ -10,7 +10,7 @@ export function toWhatsAppNumber(phone) {
 const money = (cents) => `LKR ${(cents / 100).toLocaleString('en-US')}`;
 
 export function bookingMessage(b, settings = {}) {
-  const head = `Hi ${b.name}, this is ${settings.name || 'Camp Love Rentals'} about booking ${b.reference} (${b.start_date} to ${b.end_date}).`;
+  const head = `Hi ${b.name}, this is ${settings.name || 'Camploverrentals.lk'} about booking ${b.reference} (${b.start_date} to ${b.end_date}).`;
   const total = `Total: ${money(b.total_cents)}, including a refundable deposit of ${money(b.deposit_cents)}.`;
   const body = {
     pending: ['We received your request. It is not confirmed yet.', total],

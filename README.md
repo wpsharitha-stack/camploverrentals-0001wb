@@ -1,3 +1,13 @@
+# Camploverrentals.lk — version 1.4.0
+
+Update: `npm test`, `npm run db:migrate`, `npm run dev`; ඉන්පසු `npm run db:migrate:remote`, `git add -A`, `git commit -m "Version 1.4.0"`, `git push`.
+
+- Policy text: `src/data/content.js`
+- Logo / favicon: `public/assets/icons/`
+- Contact details: Admin > Settings (migration 0005 හිස් තැන් පමණක් පුරවයි)
+
+---
+
 # Camp Love Rentals — version 1.3.1
 
 Update: `npm test`, `npm run dev`, ඉන්පසු `git add -A`, `git commit -m "Version 1.3.0"`, `git push`.

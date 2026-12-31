@@ -6,9 +6,11 @@ const page = (title, bodyClass, body, script) => `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>${title} | Camp Love Rentals</title>
+  <title>${title} | Camploverrentals.lk</title>
   <meta name="theme-color" content="#247977">
-  <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/assets/icons/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/tokens.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
   <script type="module" src="${script}"></script>
@@ -16,7 +18,7 @@ const page = (title, bodyClass, body, script) => `<!doctype html>
 <body class="${bodyClass}">${body}</body>
 </html>`;
 
-const brand = '<div class="brand"><img src="/assets/icons/logo.svg" width="36" height="36" alt=""><span>Camp Love<small>Admin</small></span></div>';
+const brand = '<div class="brand"><img src="/assets/icons/favicon-192.png" width="36" height="36" alt=""><span>Camploverrentals<small>Admin</small></span></div>';
 
 export const loginPage = () => page('Admin login', 'login', `
   <main class="login__card">

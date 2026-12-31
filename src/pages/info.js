@@ -1,4 +1,4 @@
-import { LEGAL } from '../data/content.js';
+import { LEGAL, ABOUT } from '../data/content.js';
 import { listCategories, listPackages, listDestinations, getDestination, listFaqs } from '../services/catalog.js';
 import { SITE } from '../data/site.js';
 import { jsonLd, faqData } from '../seo.js';
@@ -46,14 +46,14 @@ export async function destination(slug, env) {
 }
 
 export const about = () => page([['/about', 'About']], 'About Us', `About ${SITE.name}.`,
-  `<p class="lead">${SITE.name} exists to make the outdoors easier to reach: borrow the gear you need, enjoy the trip, and bring it back.</p>
+  `<p class="lead">${esc(ABOUT)}</p>
   <p>This suits travellers who cannot carry camping gear, families trying camping for the first time, and groups planning an outing.</p>
   <p><a class="btn btn--primary" href="/equipment">Explore Equipment</a></p>`);
 
 export function contact() {
   const rows = [
     SITE.phone && `<dt>Phone</dt><dd><a href="tel:${esc(SITE.phone)}">${esc(SITE.phone)}</a></dd>`,
-    SITE.email && `<dt>Email</dt><dd><a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></dd>`,
+    SITE.email && `<dt>Email</dt><dd><a class="email" href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></dd>`,
     SITE.address && `<dt>Location</dt><dd>${esc(SITE.address)}</dd>`,
     SITE.mapUrl && `<dt>Map</dt><dd><a href="${esc(SITE.mapUrl)}" target="_blank" rel="noopener">Open in Google Maps</a></dd>`,
   ].filter(Boolean).join('');
@@ -86,11 +86,13 @@ export async function faq(_slug, env) {
   };
 }
 
+// A string is a paragraph and an array is a list.
+const block = (part) => Array.isArray(part) ? `<ul>${part.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : `<p>${esc(part)}</p>`;
+
 export function legal(slug) {
   if (!Object.hasOwn(LEGAL, slug)) return null;
-  const [title, sections] = LEGAL[slug];
-  const view = page([[`/legal/${slug}`, title]], title, `${title} of ${SITE.name}.`,
-    `<p><strong>Draft template. Not yet approved by the business owner.</strong></p>${sections.map(([h, t]) => `<h2>${h}</h2><p>${t}</p>`).join('')}`);
-  // Drafts stay out of search results until the owner approves them.
-  return { ...view, noindex: true };
+  const { title, date, sections } = LEGAL[slug];
+  return page([[`/legal/${slug}`, title]], title, `${title} of ${SITE.name}.`,
+    `<div class="legal">${date ? `<p><strong>Effective Date:</strong> ${date}</p>` : ''}${sections.map(([heading, ...parts]) =>
+      `${heading ? `<h2>${esc(heading)}</h2>` : ''}${parts.map(block).join('')}`).join('')}</div>`);
 }
