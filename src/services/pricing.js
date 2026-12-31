@@ -8,6 +8,23 @@ export const todayInColombo = (now = new Date()) => new Intl.DateTimeFormat('en-
 // 10th -> 12th = 2 days. Same day = 1 day.
 export const rentalDays = (start, end) => Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / DAY));
 
+// Current time in Sri Lanka as YYYY-MM-DDTHH:MM, the form offer_ends_at is saved in.
+export const nowInColombo = (now = new Date()) => new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 16);
+
+// The price a product is rented at right now, from its database row.
+// A sale price applies always, or only until offer_ends_at when the limited-time offer is ticked.
+export function currentPrice(row, now = new Date()) {
+  const regular = row.daily_rate_cents;
+  const sale = row.sale_price_cents;
+  const onSale = sale != null && sale < regular && (!row.offer_enabled || (row.offer_ends_at ?? '') > nowInColombo(now));
+  const daily = onSale ? sale : regular;
+  // A week must never cost more than seven sale days.
+  const weekly = row.weekly_rate_cents == null ? null : onSale ? Math.min(row.weekly_rate_cents, sale * 7) : row.weekly_rate_cents;
+  const compare = row.marked_price_cents > daily ? row.marked_price_cents : onSale ? regular : null;
+  const offerLeft = onSale && row.offer_enabled ? Math.floor((Date.parse(`${row.offer_ends_at}:00+05:30`) - now.getTime()) / 1000) : null;
+  return { daily, weekly, compare, onSale, offerLeft, offerEnds: offerLeft === null ? null : row.offer_ends_at };
+}
+
 // Full weeks use the weekly rate, remaining days the daily rate.
 export function unitPrice(days, daily, weekly) {
   if (weekly == null || days < 7) return days * daily;

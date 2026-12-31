@@ -4,6 +4,7 @@ import { SITE } from '../data/site.js';
 import { jsonLd, faqData } from '../seo.js';
 import { CHAT } from '../icons.js';
 import { socialLinks } from '../social.js';
+import { mapSection } from '../maps.js';
 import { faqPanel } from '../faq.js';
 import { esc, lkr, breadcrumbs, whatsappLink } from '../layout.js';
 
@@ -32,7 +33,7 @@ export async function packages(_slug, env) {
 const NOTE = '<p>We rent equipment only. We do not provide tours, transport, guides or accommodation. Camping is restricted in many parks and forest reserves, so check the rules and permits with the relevant authority before you go.</p>';
 
 export const destinations = async (_slug, env) => page([['/destinations', 'Destinations']], 'Outdoor Destinations', 'Outdoor places in Sri Lanka and the equipment to consider.',
-  `${NOTE}<ul class="grid">${(await listDestinations(env.DB)).map((d) => `<li class="card"><h2><a href="/destinations/${d.slug}">${esc(d.name)}</a></h2><p>${esc(d.text)}</p></li>`).join('')}</ul>`);
+  `${NOTE}<ul class="grid">${(await listDestinations(env.DB)).map((d) => `<li class="card"><h2><a href="/destinations/${d.slug}">${esc(d.name)}</a></h2><p>${esc(d.text)}</p></li>`).join('')}</ul>${mapSection()}`);
 
 export async function destination(slug, env) {
   const d = await getDestination(env.DB, slug);
@@ -74,6 +75,7 @@ export function contact() {
       <p id="contact-status" role="status"></p>
     </form>
     <noscript><p>The form needs JavaScript.</p></noscript>
+    ${mapSection()}
     <script type="module" src="/assets/js/contact.js"></script>`);
 }
 

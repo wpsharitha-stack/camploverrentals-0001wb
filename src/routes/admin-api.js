@@ -70,6 +70,8 @@ export async function adminApi(request, env, user) {
     if (values.whatsapp && !/^\d{10,15}$/.test(values.whatsapp)) errors.push('WhatsApp: digits only, with 94.');
     if (values.mapUrl && !values.mapUrl.startsWith('https://')) errors.push('The map link must start with https://');
     if (['facebookUrl', 'instagramUrl', 'youtubeUrl', 'tiktokUrl'].some((k) => values[k] && !values[k].startsWith('https://'))) errors.push('Social links must start with https://');
+    if (values.promoLink && !/^(\/(?!\/)|https:\/\/)/.test(values.promoLink)) errors.push('The announcement link must start with / or https://');
+    if (values.promoText.length > 200) errors.push('Keep the announcement under 200 characters.');
     if (!values.name) errors.push('Business name is required.');
     if (errors.length) throw new BookingError(errors.join(' '), 400);
     await saveSettings(db, values);

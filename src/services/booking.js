@@ -1,5 +1,5 @@
 // Booking engine. Prices and stock are always taken from the database, never from the browser.
-import { RULES, addDays, rentalDays, quote, todayInColombo } from './pricing.js';
+import { RULES, addDays, rentalDays, quote, todayInColombo, currentPrice } from './pricing.js';
 
 export class BookingError extends Error {
   constructor(message, status = 409) { super(message); this.status = status; }
@@ -29,14 +29,15 @@ async function loadLines(db, selection) {
   const slugs = [...new Set(wanted.map((w) => w.slug))];
   if (slugs.length > RULES.maxProducts) throw new BookingError('Too many kinds of equipment in one booking.', 400);
 
-  const { results } = await db.prepare(`SELECT id, slug, name, daily_rate_cents, weekly_rate_cents, deposit_cents FROM products
+  const { results } = await db.prepare(`SELECT id, slug, name, daily_rate_cents, weekly_rate_cents, deposit_cents,
+    marked_price_cents, sale_price_cents, offer_enabled, offer_ends_at FROM products
     WHERE active = 1 AND slug IN (${placeholders(slugs.length)})`).bind(...slugs).all();
   const products = new Map(results.map((p) => [p.slug, p]));
 
   return wanted.map((w) => {
     const p = products.get(w.slug);
     if (!p) throw new BookingError('Some equipment is no longer available.', 400);
-    return { ...w, productId: p.id, name: p.name, daily: p.daily_rate_cents, weekly: p.weekly_rate_cents, deposit: p.deposit_cents };
+    return { ...w, productId: p.id, name: p.name, daily: currentPrice(p).daily, weekly: currentPrice(p).weekly, deposit: p.deposit_cents };
   });
 }
 

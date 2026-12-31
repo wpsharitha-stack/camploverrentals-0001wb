@@ -53,6 +53,16 @@ function floatingWhatsApp() {
   return link ? `<aside aria-label="WhatsApp">${link}</aside>` : '';
 }
 
+// Moving announcement above the header. The second copy only fills the loop, so screen readers skip it.
+function promo() {
+  if (!SITE.promoText) return '';
+  const link = /^(\/(?!\/)|https:\/\/)/.test(SITE.promoLink ?? '') ? SITE.promoLink : '';
+  const text = esc(SITE.promoText);
+  const item = (hidden) => `<p${hidden ? ' aria-hidden="true"' : ''}>${link ? `<a href="${esc(link)}"${hidden ? ' tabindex="-1"' : ''}>${text}</a>` : text}</p>`;
+  return `<aside class="promo" aria-label="Announcement"><div class="promo__window"><div class="promo__track">${item(false)}${item(true)}</div></div>
+    <button type="button" class="promo__close" aria-label="Close announcement">×</button></aside>`;
+}
+
 export function layout({ path, title, description, body, origin, image = '/assets/images/og.jpg', data = '', noindex = false }) {
   const full = `${title} | ${SITE.name}`;
   return `<!doctype html>
@@ -82,6 +92,7 @@ export function layout({ path, title, description, body, origin, image = '/asset
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  ${promo()}
   <header class="header">
     <div class="container header__row">
       <a class="brand" href="/"><img src="/assets/icons/logo-light-text.webp" width="196" height="44" alt="${esc(SITE.name)}"></a>
@@ -90,6 +101,7 @@ export function layout({ path, title, description, body, origin, image = '/asset
         `<li><a href="${href}"${path.startsWith(href) ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul></nav>
     </div>
   </header>
+  <div class="nav-backdrop" aria-hidden="true"></div>
   ${SITE.preview ? '<aside class="notice" aria-label="Preview notice">Preview site: equipment, prices and quantities are demo data.</aside>' : ''}
   <main id="main">${body}</main>
   ${footer()}

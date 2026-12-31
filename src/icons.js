@@ -22,6 +22,43 @@ const CATEGORY = {
   'outdoor-accessories': '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.500l-2 5-5 2 2-5z"/>',
   'camping-bundles': '<path d="M3 8l9-4 9 4-9 4zM3 8v8l9 4 9-4V8M12 12v8"/>',
 };
-// Categories added later in the admin get the tent.
-export const categoryIcon = (slug) => svg(Object.hasOwn(CATEGORY, slug) ? CATEGORY[slug] : TENT);
+const EXTRA = {
+  binoculars: '<circle cx="6.5" cy="16" r="3.5"/><circle cx="17.5" cy="16" r="3.5"/><path d="M3 16l2-10h4l1 10M21 16l-2-10h-4l-1 10M10 12h4"/>',
+  cameras: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  water: '<path d="M10 3h4v3l2 2v13H8V8l2-2zM8 13h8"/>',
+  grill: '<path d="M4 9h16a8 6 0 0 1-16 0zM9 14l-3 7M15 14l3 7M9 3v3M14 3v3"/>',
+  safety: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 10.5v6M9 13.5h6"/>',
+  hammocks: '<path d="M3 5v15M21 5v15M3 9c3 9 15 9 18 0M5 12h14"/>',
+  rain: '<path d="M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 1-4 0M12 2v1"/>',
+};
+const ICONS = { ...CATEGORY, ...EXTRA };
+export const ICON_NAMES = Object.keys(ICONS);
+
+// First match wins, so the more specific words come first.
+const WORDS = [
+  ['binoculars', /binocular|monocular|telescope|optic/], ['cameras', /camera|gopro|drone|photo/],
+  ['sleeping-bags', /sleeping.?bag/], ['sleeping-mats', /mat\b|mats\b|mattress|pillow/], ['hammocks', /hammock/],
+  ['camping-chairs', /chair|seat|stool/], ['camping-tables', /table/], ['camping-tents', /tent|shelter|canopy/],
+  ['grill', /bbq|barbecue|grill|fire/], ['gas-stoves', /gas|stove|burner/], ['cooking-equipment', /cook|kitchen|pot|utensil/],
+  ['lanterns', /lantern|torch|flashlight/], ['camping-lights', /light|lamp/], ['backpacks', /backpack|bag|luggage/],
+  ['hiking-equipment', /hik|trek|pole|climb/], ['power-stations', /power|battery|solar|charger/],
+  ['water', /water|cooler|bottle|flask/], ['safety', /safety|first.?aid|medical/], ['rain', /rain|umbrella|poncho/],
+  ['camping-bundles', /bundle|package|combo|kit/], ['outdoor-accessories', /accessor|tool|other/],
+];
+const guess = (c) => WORDS.find(([, pattern]) => pattern.test(`${c.slug} ${c.name}`.toLowerCase()))?.[0];
+
+// One icon per category and no two the same: a chosen icon first, then one that fits the name,
+// then any unused one.
+export function categoryIcons(categories) {
+  const used = new Set(categories.map((c) => c.icon).filter((n) => Object.hasOwn(ICONS, n)));
+  return categories.map((c) => {
+    let name = Object.hasOwn(ICONS, c.icon) ? c.icon : null;
+    if (!name) {
+      const fit = Object.hasOwn(ICONS, c.slug) ? c.slug : guess(c);
+      name = fit && !used.has(fit) ? fit : ICON_NAMES.find((n) => !used.has(n)) ?? 'outdoor-accessories';
+      used.add(name);
+    }
+    return svg(ICONS[name]);
+  });
+}
 export const HELP = svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/>');

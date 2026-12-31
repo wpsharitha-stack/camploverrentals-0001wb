@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { APP_VERSION } from '../src/version.js';
 import { documentType } from '../src/services/documents.js';
-import { categoryIcon } from '../src/icons.js';
+import { categoryIcons } from '../src/icons.js';
 
 test('dashboard version matches package.json', () => {
   assert.equal(APP_VERSION, JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version);
@@ -17,7 +17,8 @@ test('ID files are judged by their content', () => {
   assert.equal(documentType(bytes()), null);
 });
 
-test('unknown categories still get an icon', () => {
-  assert.equal(categoryIcon('something-new'), categoryIcon('camping-tents'));
-  assert.equal(categoryIcon('constructor'), categoryIcon('camping-tents'));
+test('category icons are never repeated, even for unknown names', () => {
+  const names = ['Binoculars', 'Camping Gear', 'Outdoor Items', 'Tents', 'Family Tents', 'Cameras', 'Misc', 'New Things'];
+  const icons = categoryIcons(names.map((name, i) => ({ slug: `c${i}`, name, icon: '' })));
+  assert.equal(new Set(icons).size, names.length);
 });

@@ -41,7 +41,7 @@ export function input(field, value) {
   let control;
   if (['textarea', 'list', 'pairs'].includes(field.type)) control = el('textarea', { rows: 4 });
   else if (field.type === 'select') control = el('select', {}, ...field.options.map(([v, l]) => el('option', { value: v, textContent: l })));
-  else control = el('input', { type: { bool: 'checkbox', date: 'date', int: 'number', money: 'number' }[field.type] ?? 'text' });
+  else control = el('input', { type: { bool: 'checkbox', date: 'date', datetime: 'datetime-local', int: 'number', money: 'number' }[field.type] ?? 'text' });
   if (field.type === 'money') control.step = '0.01';
   control.name = field.name;
   if (field.type === 'bool') control.checked = Boolean(value);

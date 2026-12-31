@@ -1,12 +1,18 @@
 import { listProducts } from '../services/catalog.js';
 import { whatsappLink, esc } from '../layout.js';
 import { SITE } from '../data/site.js';
-import { listTestimonials, listCategories, listFaqs } from '../services/catalog.js';
+import { listTestimonials, listCategories, listFaqs, listDestinations } from '../services/catalog.js';
 import { jsonLd, businessData } from '../seo.js';
 import { SLIDES } from '../data/slides.js';
-import { categoryIcon, CHAT, HELP } from '../icons.js';
+import { categoryIcons, CHAT, HELP } from '../icons.js';
 import { faqPanel } from '../faq.js';
 import { productCard } from './equipment.js';
+
+async function categoryCards(db) {
+  const list = await listCategories(db);
+  const icons = categoryIcons(list);
+  return list.map((c, i) => `<li class="card"><a href="/equipment/${c.slug}">${icons[i]}<span>${esc(c.name)}</span></a></li>`).join('');
+}
 
 async function reviews(db) {
   const list = await listTestimonials(db);
@@ -52,7 +58,7 @@ export const home = async (_slug, env, origin) => ({
       <div class="container">
         <h2>Equipment categories</h2>
         <p class="lead">Choose a category to see the equipment.</p>
-        <ul class="grid grid--compact grid--categories">${(await listCategories(env.DB)).map((c) => `<li class="card"><a href="/equipment/${c.slug}">${categoryIcon(c.slug)}<span>${esc(c.name)}</span></a></li>`).join('')}</ul>
+        <ul class="grid grid--compact grid--categories">${await categoryCards(env.DB)}</ul>
       </div>
     </section>
 
@@ -90,11 +96,8 @@ export const home = async (_slug, env, origin) => ({
       <div class="container">
         <h2>Outdoor destinations</h2>
         <p class="lead">Ideas for your trip. We rent equipment only, not tours, transport or accommodation. Check local camping rules and permits before you go.</p>
-        <ul class="grid">
-          <li class="card"><h3>Ella</h3><p>Hill-country views and popular hikes.</p></li>
-          <li class="card"><h3>Knuckles Mountain Range</h3><p>Rugged trails and misty peaks.</p></li>
-          <li class="card"><h3>Belihuloya</h3><p>Streams and green valleys.</p></li>
-        </ul>
+        <ul class="grid">${(await listDestinations(env.DB)).slice(0, 6).map((d) => `<li class="card"><h3><a href="/destinations/${d.slug}">${esc(d.name)}</a></h3><p>${esc(d.text)}</p></li>`).join('')}</ul>
+        <p><a class="btn btn--primary" href="/destinations">All destinations and map</a></p>
       </div>
     </section>
 

@@ -1,3 +1,5 @@
+import { nowInColombo } from '../services/pricing.js';
+
 const MAX_MONEY = 10_000_000;
 
 // Turns form input into database values. Returns { values, errors }.
@@ -31,6 +33,12 @@ export function validateRecord(fields, input) {
     } else if (field.type === 'date') {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(Date.parse(text))) fail('choose a date.');
       values[field.name] = text;
+    } else if (field.type === 'datetime') {
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text) || Number.isNaN(Date.parse(text))) fail('choose a date and time.');
+      values[field.name] = text;
+    } else if (field.type === 'select') {
+      if (!field.options.some(([v]) => v === text)) fail('choose from the list.');
+      values[field.name] = text;
     } else if (field.type === 'list' || field.type === 'pairs') {
       const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
       if (field.type === 'list') values[field.name] = JSON.stringify(lines);
@@ -42,5 +50,16 @@ export function validateRecord(fields, input) {
     } else values[field.name] = text;
   }
   if (values.start_date && values.end_date && values.end_date < values.start_date) errors.push('The end date is before the start date.');
+  if ('sale_price_cents' in values && !errors.length) errors.push(...priceErrors(values));
   return { values, errors };
+}
+
+function priceErrors({ daily_rate_cents: regular, sale_price_cents: sale, marked_price_cents: marked, offer_enabled: offer, offer_ends_at: ends }) {
+  const errors = [];
+  if (sale != null && (sale <= 0 || sale >= regular)) errors.push('The sale price must be more than 0 and lower than the price per day.');
+  if (marked != null && marked <= (sale ?? regular)) errors.push('The marked price must be higher than the price the customer pays.');
+  if (offer && sale == null) errors.push('A limited time offer needs a sale price.');
+  if (offer && !ends) errors.push('Choose when the offer ends.');
+  else if (offer && ends <= nowInColombo()) errors.push('The offer end time has passed. Choose a later time or untick the offer.');
+  return errors;
 }

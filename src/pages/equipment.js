@@ -2,8 +2,23 @@ import { listCategories, listProducts, getProduct } from '../services/catalog.js
 import { SITE } from '../data/site.js';
 import { jsonLd, productData } from '../seo.js';
 import { esc, lkr, breadcrumbs, whatsappLink } from '../layout.js';
+import { LEGAL } from '../data/content.js';
 
 const IMG = '/assets/images/placeholder.svg';
+
+const price = (p) => `${p.compare ? `<s><span class="sr-only">Was </span>${lkr(p.compare)}</s> ` : ''}<span class="price__now">${lkr(p.daily)}</span> <small>/ day</small>`;
+
+const WHEN = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Colombo' });
+// The text is complete without JavaScript; main.js turns it into a live countdown.
+const offer = (p) => p.offerLeft > 0
+  ? `<p class="offer" data-left="${p.offerLeft}"><strong>Limited time offer</strong> <span data-countdown>ends ${WHEN.format(new Date(`${p.offerEnds}:00+05:30`))}</span></p>`
+  : '';
+
+// The owner's Rental Agreement points, used when a product has no text of its own.
+const STANDARD = ['Identification & Deposit', 'Rental Period', 'Late Returns', 'Proper Use & Care', 'Cleaning', 'Condition Check'];
+const conditions = (p) => p.conditions
+  ? `<p class="pre">${esc(p.conditions)}</p>`
+  : `<ul>${LEGAL['rental-agreement'].sections.filter(([h]) => STANDARD.includes(h)).map(([h, text]) => `<li><strong>${esc(h)}:</strong> ${esc(text)}</li>`).join('')}</ul>`;
 
 const photo = (image, name, extra = '') => image
   ? `<img src="/images/${esc(image.key)}" width="${image.w ?? 800}" height="${image.h ?? 600}" alt="${esc(image.alt || name)}" ${extra}>`
@@ -14,7 +29,9 @@ export const productCard = (p) => `<li class="card card--product">
   <div class="card__body">
     <h3><a class="card__link" href="/product/${p.slug}">${esc(p.name)}</a></h3>
     <p>${esc(p.summary)}</p>
-    <p class="price">${lkr(p.daily)} <small>/ day</small></p>
+    <p class="price">${price(p)}</p>
+    ${offer(p)}
+    <a class="card__terms" href="/product/${p.slug}#conditions" aria-label="Rental conditions for ${esc(p.name)}">Rental conditions</a>
     <span class="card__cta" aria-hidden="true">View details →</span>
   </div>
 </li>`;
@@ -59,12 +76,13 @@ export async function product(slug, env, origin) {
           <h1>${esc(p.name)}</h1>
           <p>${esc(p.summary)}</p>
           <dl class="facts">
-            <dt>Per day</dt><dd>${lkr(p.daily)}</dd>
+            <dt>Per day</dt><dd class="price">${price(p)}</dd>
             ${p.weekly ? `<dt>Per week</dt><dd>${lkr(p.weekly)}</dd>` : ''}
             <dt>Security deposit</dt><dd>${lkr(p.deposit)}</dd>
             <dt>Total quantity</dt><dd>${p.quantity}</dd>
             <dt>Availability</dt><dd>Confirmed by us for your dates</dd>
           </dl>
+          ${offer(p)}
           <div class="product-actions">${book}</div>
           <p>A booking is confirmed only after we confirm it with you.</p>
         </div>
@@ -73,9 +91,11 @@ export async function product(slug, env, origin) {
       <dl class="facts">${Object.entries(p.specs).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       <h2>Included</h2>
       <ul>${p.included.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
-      <h2>Rental conditions</h2>
-      ${p.conditions ? `<p class="pre">${esc(p.conditions)}</p>` : ''}
-      <p>Return all items on the agreed date. See the <a href="/legal/rental-agreement">Rental Agreement</a> and <a href="/legal/damage-policy">Damage and Loss Policy</a>.</p>
+      <section class="conditions" id="conditions" aria-labelledby="conditions-title">
+        <h2 id="conditions-title">Rental Conditions</h2>
+        ${conditions(p)}
+        <p>See also the <a href="/legal/rental-agreement">Rental Agreement</a> and <a href="/legal/damage-policy">Damage and Loss Policy</a>.</p>
+      </section>
       <h2>Customer reviews</h2>
       <p>No reviews yet.</p>
       <h2>Related equipment</h2>

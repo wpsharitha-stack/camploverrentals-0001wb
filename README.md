@@ -1,3 +1,16 @@
+# Camploverrentals.lk — version 1.5.0
+
+Update: `npm test`, `npm run db:migrate`, `npm run dev`; ඉන්පසු `npm run db:migrate:remote`, `git add -A`, `git commit -m "Version 1.5.0"`, `git push`.
+`db:migrate:remote` push කිරීමට පෙර අනිවාර්යයි (0006), නැත්නම් live site එකේ error එනවා.
+
+- Sale price / offer: Admin > Products. වේලාව Sri Lanka time.
+- Category icon: Admin > Categories.
+- Announcement: Admin > Settings > Announcement (හිස් නම් සැඟවේ).
+- Pickup / destination map places: `src/maps.js`.
+- Fonts: `public/assets/fonts/` (OFL, LICENSE.txt).
+
+---
+
 # Camploverrentals.lk — version 1.4.0
 
 Update: `npm test`, `npm run db:migrate`, `npm run dev`; ඉන්පසු `npm run db:migrate:remote`, `git add -A`, `git commit -m "Version 1.4.0"`, `git push`.
