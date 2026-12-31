@@ -1,11 +1,12 @@
 import { listCategories, listProducts, getProduct } from '../services/catalog.js';
-import { requireAdmin, login, logout, sessionCookie, SESSION_SECONDS } from '../middleware/auth.js';
+import { resetPassword, RECOVERY_KEY_MIN, requireAdmin, login, logout, sessionCookie, SESSION_SECONDS } from '../middleware/auth.js';
 import { adminApi } from './admin-api.js';
 import { loadSettings } from '../services/settings.js';
 import { getQuote, createBooking, BookingError } from '../services/booking.js';
 import { validateSelection, validateCustomer } from '../validation/booking.js';
 import { notifyOwner } from '../services/notify.js';
 import { validateContact } from '../validation/contact.js';
+import { validateReview } from '../validation/review.js';
 import { adminPhone, bookingMessage } from '../services/booking-message.js';
 import { issueUploadToken, saveDocument } from '../services/documents.js';
 
@@ -66,6 +67,31 @@ async function uploadDocument(request, env, reference) {
   return reply({ ok: true }, 201);
 }
 
+async function changePassword(request, env) {
+  const { input, error } = await readJson(request, env, 'reset');
+  if (error) return error;
+  if ((env.ADMIN_RESET_KEY ?? '').length < RECOVERY_KEY_MIN) {
+    return reply({ error: 'Reset is not set up on this website. Run: npm run admin:password:remote' }, 503);
+  }
+  const email = String(input.email ?? '').trim().toLowerCase();
+  const valid = email.length <= 200 && typeof input.recoveryKey === 'string' && /^[a-f0-9]{64}$/.test(input.key ?? '');
+  if (!valid || !await resetPassword(env, email, input.recoveryKey, input.key)) return reply({ error: 'The email or recovery key is not correct.' }, 403);
+  return reply({ ok: true });
+}
+
+// Saved as not approved: nothing shows on the website until the owner ticks it in Admin > Testimonials.
+async function newReview(request, env) {
+  const { input, error } = await readJson(request, env, 'review');
+  if (error) return error;
+  if (input.website) return reply({ ok: true }, 201);
+  const review = validateReview(input);
+  if (review.errors) return reply({ error: review.errors.join(' ') }, 400);
+  const { name, body, rating, equipment } = review.data;
+  await env.DB.prepare('INSERT INTO testimonials (name, body, rating, equipment, approved) VALUES (?1, ?2, ?3, ?4, 0)')
+    .bind(name, body, rating, equipment).run();
+  return reply({ ok: true }, 201);
+}
+
 async function signIn(request, env) {
   const { input, error } = await readJson(request, env, 'login');
   if (error) return error;
@@ -122,6 +148,8 @@ async function route(request, env) {
   }
 
   if (method === 'POST' && pathname === '/api/auth/login') return signIn(request, env);
+  if (method === 'POST' && pathname === '/api/auth/reset') return changePassword(request, env);
+  if (method === 'POST' && pathname === '/api/reviews') return newReview(request, env);
   if (method === 'POST' && pathname === '/api/auth/logout') return signOut(request, env);
   if (method === 'POST' && pathname === '/api/quote') return priceQuote(request, env);
   if (method === 'POST' && pathname === '/api/bookings') return newBooking(request, env);

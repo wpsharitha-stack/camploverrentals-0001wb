@@ -14,10 +14,12 @@ async function categoryCards(db) {
   return list.map((c, i) => `<li class="card"><a href="/equipment/${c.slug}">${icons[i]}<span>${esc(c.name)}</span></a></li>`).join('');
 }
 
+const stars = (n) => `<p class="stars"><span aria-hidden="true">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span><span class="sr-only">${n} out of 5 stars</span></p>`;
+
 async function reviews(db) {
   const list = await listTestimonials(db);
   return list.length
-    ? `<ul class="grid">${list.map((t) => `<li class="card"><p>${esc(t.body)}</p><h3>${esc(t.name)}</h3></li>`).join('')}</ul>`
+    ? `<ul class="grid">${list.map((t) => `<li class="card">${t.rating ? stars(t.rating) : ''}<p>${esc(t.body)}</p><h3>${esc(t.name)}</h3><p class="review__meta">${esc([t.equipment, t.date].filter(Boolean).join(' · '))}</p></li>`).join('')}</ul>`
     : '<p>Reviews from our renters will appear here after their trips.</p>';
 }
 
@@ -97,7 +99,7 @@ export const home = async (_slug, env, origin) => ({
         <h2>Outdoor destinations</h2>
         <p class="lead">Ideas for your trip. We rent equipment only, not tours, transport or accommodation. Check local camping rules and permits before you go.</p>
         <ul class="grid">${(await listDestinations(env.DB)).slice(0, 6).map((d) => `<li class="card"><h3><a href="/destinations/${d.slug}">${esc(d.name)}</a></h3><p>${esc(d.text)}</p></li>`).join('')}</ul>
-        <p><a class="btn btn--primary" href="/destinations">All destinations and map</a></p>
+        <p class="section__action"><a class="btn btn--primary" href="/destinations">All destinations and map</a></p>
       </div>
     </section>
 
@@ -105,6 +107,7 @@ export const home = async (_slug, env, origin) => ({
       <div class="container">
         <h2>Customer reviews</h2>
         ${await reviews(env.DB)}
+        <p class="section__action"><a class="btn btn--primary" href="/contact#review">Write a review</a></p>
       </div>
     </section>
 

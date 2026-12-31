@@ -1,0 +1,2 @@
+# Recovery key for "Forgot password" (20+ random characters). Live: npx wrangler secret put ADMIN_RESET_KEY
+# ADMIN_RESET_KEY=""

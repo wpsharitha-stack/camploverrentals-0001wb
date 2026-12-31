@@ -1,6 +1,6 @@
 import { APP_VERSION } from '../version.js';
 // Admin screens have their own layout, without the public header and footer.
-const page = (title, bodyClass, body, script) => `<!doctype html>
+const page = (title, bodyClass, body, ...scripts) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -13,7 +13,7 @@ const page = (title, bodyClass, body, script) => `<!doctype html>
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/tokens.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
-  <script type="module" src="${script}"></script>
+  ${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n  ')}
 </head>
 <body class="${bodyClass}">${body}</body>
 </html>`;
@@ -32,18 +32,35 @@ export const loginPage = () => page('Admin login', 'login', `
       <p id="login-error" role="alert"></p>
       <button type="submit" class="btn btn--primary">Sign in</button>
     </form>
-    <p class="muted small">Forgot your password? Reset it from your computer (see README).</p>
+    <details class="reset">
+      <summary>Forgot / Reset password</summary>
+      <p class="muted small">You need the recovery key that was saved for this website (see README). No email is sent.</p>
+      <form id="reset-form" method="post">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Recovery key<input name="recoveryKey" type="password" autocomplete="off" required></label>
+        <label>New password (12+ characters)<input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+        <label>Type it again<input name="again" type="password" autocomplete="new-password" minlength="12" required></label>
+        <p id="reset-status" role="status"></p>
+        <button type="submit" class="btn btn--ghost">Change password</button>
+      </form>
+    </details>
     <p class="small"><a href="/">← Back to website</a></p>
-  </main>`, '/assets/js/admin/login.js');
+  </main>`, '/assets/js/admin/login.js', '/assets/js/admin/reset.js');
 
 export const adminPage = () => page('Admin', 'dash', `
-  <aside class="side">
-    <div class="side__head">${brand}<span class="version" title="Dashboard version">v${APP_VERSION}</span></div>
+  <aside class="side" id="side">
+    <div class="side__head">
+      <div class="brand"><img src="/assets/icons/favicon-192.png" width="36" height="36" alt=""><span>Camploverrentals<small>Admin <span class="version" title="Dashboard version">v${APP_VERSION}</span></small></span></div>
+      <button type="button" id="drawer-close" aria-label="Close menu">×</button>
+    </div>
     <nav id="admin-tabs" aria-label="Admin sections"></nav>
   </aside>
   <div class="main">
     <header class="top">
-      <h1 id="page-title">Dashboard</h1>
+      <div class="top__title">
+        <button type="button" id="drawer-open" aria-label="Open menu" aria-controls="side" aria-expanded="false">☰</button>
+        <h1 id="page-title">Dashboard</h1>
+      </div>
       <div class="top__actions">
         <div class="who"><span id="admin-avatar" aria-hidden="true"></span><p id="admin-user">Loading…</p></div>
         <a class="btn btn--ghost" href="/" target="_blank" rel="noopener">View website</a>
@@ -55,4 +72,5 @@ export const adminPage = () => page('Admin', 'dash', `
       <h2 class="sr-only">Section content</h2>
       <div id="admin-view"></div>
     </main>
-  </div>`, '/assets/js/admin/main.js');
+  </div>
+  <div class="drawer-backdrop" aria-hidden="true"></div>`, '/assets/js/admin/main.js');

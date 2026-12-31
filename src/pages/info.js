@@ -75,6 +75,19 @@ export function contact() {
       <p id="contact-status" role="status"></p>
     </form>
     <noscript><p>The form needs JavaScript.</p></noscript>
+    <section class="review" id="review" aria-labelledby="review-title"><h2 id="review-title">Write a review</h2>
+      <p>Rented from us? Tell others how it went. Your name and review may be shown on this website after we check it.</p>
+      <form class="form" id="review-form">
+        <label>Your name<input name="name" autocomplete="name" minlength="2" maxlength="60" required></label>
+        <label>Stars<select name="rating" required><option value="">Choose…</option>${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${n} ${'★'.repeat(n)}</option>`).join('')}</select></label>
+        <label>What did you rent? (optional)<input name="equipment" maxlength="80"></label>
+        <label>Your review<textarea name="body" rows="4" minlength="10" maxlength="600" required></textarea></label>
+        <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <button class="btn btn--primary" type="submit">Send review</button>
+        <p id="review-status" role="status"></p>
+      </form>
+    </section>
+    <script type="module" src="/assets/js/review.js"></script>
     ${mapSection()}
     <script type="module" src="/assets/js/contact.js"></script>`);
 }

@@ -29,11 +29,6 @@ if (button && nav) {
   matchMedia('(min-width: 1024px)').addEventListener('change', () => setMenu(false));
 }
 
-document.querySelector('.promo__close')?.addEventListener('click', () => {
-  document.documentElement.classList.add('promo-off');
-  try { sessionStorage.setItem('promo-off', '1'); } catch { /* closed for this page only */ }
-});
-
 // Offer countdowns. The time left comes from the server, so a wrong phone clock does not matter.
 const offers = [...document.querySelectorAll('.offer[data-left]')];
 if (offers.length) {

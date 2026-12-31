@@ -1,4 +1,36 @@
-# Camploverrentals.lk — version 1.5.1
+# Camp Lover Rentals (camploverrentals.lk) — v1.6.0
+
+## 1.6.0 හි අලුත් දේ
+- Phone එකේ admin menu එක වම් පැත්තෙන් එන drawer එකක්.
+- Login page එකේ "Forgot / Reset password" (recovery key එකෙන්).
+- Customer review form එක (`/contact#review`). ඔබ Admin > Testimonials හි approve කළ පසු පමණක් පෙනේ.
+- නොවසන announcement bar එක සහ ඇවිදින කෙනා. Header යට ඉර ඉවත් කළා.
+- Product cards පිළිවෙළ කළා. December 1–31 හිම වැටෙනවා (බලන්න `?snow=1`, නවත්වන්න `?snow=0`).
+
+## Update කිරීම
+```
+npm test
+npm run db:migrate
+npm run dev
+npm run db:migrate:remote
+git add -A
+git commit -m "Version 1.6.0"
+git push
+```
+`db:migrate:remote` එක `git push` එකට පෙර run කරන්න.
+
+## Password reset සැකසීම (එක් වරක්)
+1. අහඹු key එකක් හදන්න: `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`
+2. `npx wrangler secret put ADMIN_RESET_KEY` run කර එය paste කරන්න.
+3. Key එක ආරක්ෂිත තැනක තබන්න. Chat, GitHub හෝ frontend code එකට දමන්න එපා.
+- Local test කිරීමට `.dev.vars` හි `ADMIN_RESET_KEY="..."` දමන්න.
+- Email එවන්නේ නැහැ. Email reset එකක් පසුව එකතු කරන තැන `src/middleware/auth.js` හි `resetPassword` ළඟ සටහන් කර ඇත.
+- `npm run admin:password:remote` තවමත් වැඩ කරයි.
+
+## Domain
+ඔබේ `src/data/site.js` හි `url` එක `https://camploverrentals.lk` කරන්න. Folder, database සහ Worker නම් (`camploverentals`) වෙනස් නොකරන්න; password එකත් ඒ නම මත රඳා පවතී.
+
+---
 
 Update: `npm test`, `npm run db:migrate`, `npm run dev`; ඉන්පසු `npm run db:migrate:remote`, `git add -A`, `git commit -m "Version 1.5.0"`, `git push`.
 `db:migrate:remote` push කිරීමට පෙර අනිවාර්යයි (0006), නැත්නම් live site එකේ error එනවා.

@@ -3,6 +3,7 @@ import { bookings } from './bookings.js';
 import { records } from './records.js';
 import { overview } from './dashboard.js';
 import { icon } from './icons.js';
+import { setDrawer } from './drawer.js';
 
 const tabs = document.querySelector('#admin-tabs');
 const user = document.querySelector('#admin-user');
@@ -61,11 +62,11 @@ try {
     const tab = button('', async () => {
       tabs.querySelectorAll('button').forEach((b) => b.removeAttribute('aria-current'));
       tab.setAttribute('aria-current', 'page');
+      setDrawer(false);
       title.textContent = label;
       view.replaceChildren(el('p', { className: 'muted', textContent: 'Loading…' }));
       await show();
       await refreshBadge();
-      tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }, 'tab');
     tab.append(icon(label), el('span', { textContent: label }), label === 'Bookings' ? badge : '');
     if (GROUPS[label]) tabs.append(el('p', { className: 'nav-group', textContent: GROUPS[label] }));

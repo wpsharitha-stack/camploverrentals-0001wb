@@ -28,9 +28,9 @@ export const productCard = (p) => `<li class="card card--product">
   <div class="card__media">${photo(p.images[0], p.name, 'loading="lazy"')}<span class="card__badge">${esc(p.categoryName)}</span></div>
   <div class="card__body">
     <h3><a class="card__link" href="/product/${p.slug}">${esc(p.name)}</a></h3>
-    <p>${esc(p.summary)}</p>
-    <p class="price">${price(p)}</p>
+    <p class="card__summary">${esc(p.summary)}</p>
     ${offer(p)}
+    <p class="price card__price"><span class="card__was">${p.compare ? `<s><span class="sr-only">Was </span>${lkr(p.compare)}</s>` : ''}</span><span><span class="price__now">${lkr(p.daily)}</span> <small>/ day</small></span></p>
     <a class="card__terms" href="/product/${p.slug}#conditions" aria-label="Rental conditions for ${esc(p.name)}">Rental conditions</a>
     <span class="card__cta" aria-hidden="true">View details →</span>
   </div>

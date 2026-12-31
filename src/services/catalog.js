@@ -61,4 +61,5 @@ export async function getDestination(db, slug) {
 
 export const listFaqs = (db) => all(db, 'SELECT question, answer FROM faqs WHERE active = 1 ORDER BY sort_order, id');
 
-export const listTestimonials = (db) => all(db, 'SELECT name, body FROM testimonials WHERE approved = 1 ORDER BY id DESC LIMIT 6');
+export const listTestimonials = (db) => all(db, `SELECT name, body, rating, equipment, substr(created_at, 1, 10) AS date
+  FROM testimonials WHERE approved = 1 ORDER BY id DESC LIMIT 6`);

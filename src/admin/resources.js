@@ -55,7 +55,7 @@ export const RESOURCES = {
   },
   testimonials: {
     label: 'Testimonials', table: 'testimonials', title: 'name',
-    fields: [f('name', 'Customer name', 'text', { required: true }), f('body', 'Their words (only real reviews)', 'textarea', { required: true }), f('approved', 'Show on website', 'bool')],
+    fields: [f('name', 'Customer name', 'text', { required: true }), f('body', 'Their words (only real reviews)', 'textarea', { required: true }), f('rating', 'Stars 1-5 (optional)', 'int', { nullable: true, min: 1, max: 5 }), f('equipment', 'Rented item (optional)'), f('approved', 'Show on website', 'bool')],
   },
 };
 

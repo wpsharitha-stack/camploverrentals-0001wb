@@ -61,6 +61,22 @@ export async function login(env, email, key) {
   return token;
 }
 
+// Password reset with the recovery key, a Cloudflare secret only the owner knows.
+// To send a reset link by email instead, create a one-time token here and mail it
+// with your email provider, then accept that token in place of the recovery key.
+export const RECOVERY_KEY_MIN = 20;
+
+export async function resetPassword(env, email, recoveryKey, key) {
+  if (await sha256(recoveryKey) !== await sha256(env.ADMIN_RESET_KEY)) return false;
+  const user = await env.DB.prepare('SELECT id FROM users WHERE email = ?1 AND active = 1').bind(email).first();
+  if (!user) return false;
+  await env.DB.batch([
+    env.DB.prepare('UPDATE users SET password_hash = ?1, failed_logins = 0, locked_until = NULL WHERE id = ?2').bind(await sha256(key), user.id),
+    env.DB.prepare('DELETE FROM sessions WHERE user_id = ?1').bind(user.id),
+  ]);
+  return true;
+}
+
 export async function logout(request, env) {
   const token = readToken(request);
   if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?1').bind(await sha256(token)).run();

@@ -53,14 +53,21 @@ function floatingWhatsApp() {
   return link ? `<aside aria-label="WhatsApp">${link}</aside>` : '';
 }
 
-// Moving announcement above the header. The second copy only fills the loop, so screen readers skip it.
+// A hiker with a backpack, facing left, leading the text across the bar.
+const WALKER = `<svg class="walker" viewBox="0 0 24 32" aria-hidden="true" focusable="false">
+  <g class="walker__leg walker__leg--back"><path d="M12 19l2 6 1 5h-2.5"/></g>
+  <rect class="walker__pack" x="13" y="8" width="7" height="11" rx="3"/>
+  <circle cx="10.5" cy="4.5" r="3"/><path class="walker__body" d="M11.5 9l.5 10"/><path d="M11.5 11l-3 4-2 1"/>
+  <g class="walker__leg walker__leg--front"><path d="M12 19l-2 6-1 5H6.5"/></g>
+</svg>`;
+
+// The announcement is always shown. The second copy only fills the loop, so screen readers skip it.
 function promo() {
   if (!SITE.promoText) return '';
   const link = /^(\/(?!\/)|https:\/\/)/.test(SITE.promoLink ?? '') ? SITE.promoLink : '';
   const text = esc(SITE.promoText);
-  const item = (hidden) => `<p${hidden ? ' aria-hidden="true"' : ''}>${link ? `<a href="${esc(link)}"${hidden ? ' tabindex="-1"' : ''}>${text}</a>` : text}</p>`;
-  return `<aside class="promo" aria-label="Announcement"><div class="promo__window"><div class="promo__track">${item(false)}${item(true)}</div></div>
-    <button type="button" class="promo__close" aria-label="Close announcement">×</button></aside>`;
+  const item = (hidden) => `<div class="promo__item"${hidden ? ' aria-hidden="true"' : ''}>${WALKER}<p>${link ? `<a href="${esc(link)}"${hidden ? ' tabindex="-1"' : ''}>${text}</a>` : text}</p></div>`;
+  return `<aside class="promo" aria-label="Announcement"><div class="promo__track">${item(false)}${item(true)}</div></aside>`;
 }
 
 export function layout({ path, title, description, body, origin, image = '/assets/images/og.jpg', data = '', noindex = false }) {
@@ -89,6 +96,7 @@ export function layout({ path, title, description, body, origin, image = '/asset
   <link rel="stylesheet" href="/assets/css/styles.css">
   <script src="/assets/js/nojs.js"></script>
   <script type="module" src="/assets/js/main.js"></script>
+  <script type="module" src="/assets/js/snow.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
