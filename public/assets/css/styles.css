@@ -337,3 +337,11 @@ h3, h4, h5, h6 { letter-spacing: -0.01em; }
 .map__places a { display: flex; justify-content: center; align-items: center; min-height: 32px; font-size: 0.8rem; }
 .map__frame { display: block; width: 100%; height: 20rem; border: 0; border-radius: var(--radius); background: var(--sand); }
 @media (min-width: 1024px) { .maps__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- 1.5.1: sand header so the full-colour logo reads clearly ---------- */
+.header, .header .nav { background: var(--sand); color: var(--text); }
+.header { border-bottom: 3px solid var(--brand); }
+.brand img { height: 48px; }
+.header .menu-btn { background: rgb(14 59 58 / 0.08); color: var(--deep); }
+.header :focus-visible { outline-color: var(--forest); }
+@media (min-width: 1024px) { .header .nav { background: none; } .nav a { font-weight: 600; } }

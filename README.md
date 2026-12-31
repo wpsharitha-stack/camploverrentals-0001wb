@@ -1,4 +1,4 @@
-# Camploverrentals.lk — version 1.5.0
+# Camploverrentals.lk — version 1.5.1
 
 Update: `npm test`, `npm run db:migrate`, `npm run dev`; ඉන්පසු `npm run db:migrate:remote`, `git add -A`, `git commit -m "Version 1.5.0"`, `git push`.
 `db:migrate:remote` push කිරීමට පෙර අනිවාර්යයි (0006), නැත්නම් live site එකේ error එනවා.

@@ -81,7 +81,7 @@ export function layout({ path, title, description, body, origin, image = '/asset
   <meta property="og:image" content="${esc(origin + image)}">
   <meta name="twitter:card" content="summary_large_image">
   ${SITE.preview ? '' : data}
-  <meta name="theme-color" content="#247977">
+  <meta name="theme-color" content="#e9dfc9">
   <link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/assets/icons/favicon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -95,7 +95,7 @@ export function layout({ path, title, description, body, origin, image = '/asset
   ${promo()}
   <header class="header">
     <div class="container header__row">
-      <a class="brand" href="/"><img src="/assets/icons/logo-light-text.webp" width="196" height="44" alt="${esc(SITE.name)}"></a>
+      <a class="brand" href="/"><img src="/assets/icons/logo-dark-text.webp" width="214" height="48" alt="${esc(SITE.name)}"></a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">${MENU}${CLOSE}</button>
       <nav class="nav" id="nav" aria-label="Main"><ul>${NAV.map(([href, label]) =>
         `<li><a href="${href}"${path.startsWith(href) ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul></nav>
