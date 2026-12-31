@@ -79,7 +79,10 @@ export function contact() {
       <p>Rented from us? Tell others how it went. Your name and review may be shown on this website after we check it.</p>
       <form class="form" id="review-form">
         <label>Your name<input name="name" autocomplete="name" minlength="2" maxlength="60" required></label>
-        <label>Stars<select name="rating" required><option value="">Choose…</option>${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${n} ${'★'.repeat(n)}</option>`).join('')}</select></label>
+        <fieldset class="rating"><legend>Your rating</legend>
+          <div class="rating__row"><div class="rating__stars" role="radiogroup" aria-label="Your rating" aria-required="true">${['Poor', 'Fair', 'Good', 'Very Good', 'Excellent'].map((word, i) => `<label class="star"><input type="radio" name="rating" value="${i + 1}" data-word="${word}" aria-label="${i + 1} ${i ? 'stars' : 'star'}, ${word}" required><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9z"/></svg></label>`).join('')}</div>
+          <span class="rating__text" aria-hidden="true">Tap a star</span></div>
+        </fieldset>
         <label>What did you rent? (optional)<input name="equipment" maxlength="80"></label>
         <label>Your review<textarea name="body" rows="4" minlength="10" maxlength="600" required></textarea></label>
         <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>

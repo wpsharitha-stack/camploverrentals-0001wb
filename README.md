@@ -1,3 +1,13 @@
+# Camp Lover Rentals (camploverrentals.lk) — v1.7.0
+
+## 1.7.0 හි අලුත් දේ
+- Booking form එක phone තිරයෙන් පිටතට නොයන ලෙස සකස් කළා (iPhone date box ඇතුළු).
+- Announcement bar එකේ camper animation එක අලුතින් ඇන්දා.
+- Review form එකේ dropdown එක වෙනුවට ඔබන තරු 5.
+
+Database migration අවශ්‍ය නැහැ (1.6.0 එකේ 0007 දැනටමත් run කර නැත්නම් run කරන්න).
+
+---
 # Camp Lover Rentals (camploverrentals.lk) — v1.6.0
 
 ## 1.6.0 හි අලුත් දේ

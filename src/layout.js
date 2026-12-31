@@ -53,12 +53,34 @@ function floatingWhatsApp() {
   return link ? `<aside aria-label="WhatsApp">${link}</aside>` : '';
 }
 
-// A hiker with a backpack, facing left, leading the text across the bar.
-const WALKER = `<svg class="walker" viewBox="0 0 24 32" aria-hidden="true" focusable="false">
-  <g class="walker__leg walker__leg--back"><path d="M12 19l2 6 1 5h-2.5"/></g>
-  <rect class="walker__pack" x="13" y="8" width="7" height="11" rx="3"/>
-  <circle cx="10.5" cy="4.5" r="3"/><path class="walker__body" d="M11.5 9l.5 10"/><path d="M11.5 11l-3 4-2 1"/>
-  <g class="walker__leg walker__leg--front"><path d="M12 19l-2 6-1 5H6.5"/></g>
+// A camper with a backpack and walking pole, facing left, leading the text across the bar.
+// Each limb is two jointed groups (hip and knee, shoulder and elbow) that CSS swings.
+const leg = (side, cloth, boot) => `<g class="hip hip--${side}"><path d="M21 27L20.5 34.5" stroke="${cloth}" stroke-width="4.6"/>
+  <g class="knee knee--${side}"><path d="M20.5 34.5L20.8 42" stroke="${cloth}" stroke-width="3.8"/>
+  <path d="M22.6 40.6v4.6h-7.4q0-2.4 2.8-2.8l1.4-1.8z" fill="${boot}"/></g></g>`;
+const arm = (side, sleeve, skin, extra = '') => `<g class="shoulder shoulder--${side}"><path d="M20.5 16.5L20 22.5" stroke="${sleeve}" stroke-width="3.6"/>
+  <g class="elbow elbow--${side}"><path d="M20 22.5L17 27" stroke="${skin}" stroke-width="2.6"/>${extra}<circle cx="17" cy="27" r="1.6" fill="${skin}"/></g></g>`;
+const POLE = '<path d="M17.4 25L10.5 45.5" stroke="#cfd8d6" stroke-width="1.1"/><path d="M17.6 24.4l-1 2.8" stroke="#f36d06" stroke-width="2"/>';
+const WALKER = `<svg class="walker" viewBox="0 0 40 48" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  ${leg('far', '#a99f89', '#6e4425')}
+  <g class="walker__top">
+    ${arm('far', '#1d6462', '#b57f58')}
+    <g class="walker__pack">
+      <rect x="22.5" y="13.5" width="10" height="15" rx="4" fill="#f36d06"/>
+      <rect x="25" y="20" width="8.5" height="7" rx="2.2" fill="#c45400"/>
+      <path d="M23.5 18.5h8.5" stroke="#ffd9b8" stroke-width=".9"/>
+      <rect x="21.5" y="9.6" width="12" height="4.6" rx="2.3" fill="#8fd0cd"/>
+      <path d="M25 9.8v4.2M30 9.8v4.2" stroke="#1d6462" stroke-width=".9"/>
+    </g>
+    <path d="M20 15.5L21.3 26.5" stroke="#2c908e" stroke-width="7.4"/>
+    <path d="M22.8 14.5q-4.6 1.5-3.6 9.5M19.5 23.5h4.5" stroke="#8a3b00" stroke-width="1.2"/>
+    <circle cx="18.6" cy="8.6" r="4" fill="#d99a6c"/>
+    <path d="M22.6 8q.6 4-2.4 4.6l.6-3.4z" fill="#3a2418"/>
+    <path d="M14.4 7.6q.4-4.8 4.8-4.8t4 4.8z" fill="#f36d06"/>
+    <path d="M15.5 7.4h-4" stroke="#f36d06" stroke-width="1.6"/>
+  </g>
+  ${leg('near', '#e9dfc9', '#a0622d')}
+  <g class="walker__top">${arm('near', '#47aba8', '#d99a6c', POLE)}</g>
 </svg>`;
 
 // The announcement is always shown. The second copy only fills the loop, so screen readers skip it.
